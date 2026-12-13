@@ -23,12 +23,32 @@ $("#history").onclick = () => {
     navigate(button.dataset.id);
   });
 };
+$("#about").onclick = () => {
+  modal("About Scout",
+    '<div class="intro"><p class="eyebrow">Talent market scout</p><h3>Before you launch a hiring campaign</h3>'+
+    '<p>Explore what nearby employers are advertising, which skills they ask for and what pay they disclose.</p></div>'+
+    '<ol class="how"><li><strong>Describe the hire.</strong> Start with a role and city. Scout asks if it needs more detail.</li>'+
+    '<li><strong>Review the plan.</strong> Edit the titles and date range before Scout searches Adzuna.</li>'+
+    '<li><strong>Check the evidence.</strong> Open any skill to see the ads behind it. The outlook reflects job ads, not the number of available candidates.</li></ol>'+
+    '<div class="actions"><button id="try-search" class="primary">Try a search <span aria-hidden="true">&rarr;</span></button></div>'+
+    '<p class="credit">Built for the <strong>Joveo</strong> AI Enablement Engineer Fellowship.</p>');
+  $("#try-search").onclick = () => {
+    dialog.close();
+    $("#new").click();
+  };
+};
 $("#new").onclick = () => {
   modal("New search", '<form id="new-request"><label for="request">Who are you hiring and where?</label>'+
     '<textarea id="request" required maxlength="1000" placeholder="Senior data engineer in Dallas, Texas. Hybrid, salary in USD."></textarea>'+
-    '<p class="muted">You can review the search terms before any listings are fetched.</p>'+
+    '<div class="examples"><span>Try an example</span><button type="button">Data Analyst, Bangalore</button>'+
+    '<button type="button">Engineer, Texas</button></div>'+
+    '<p class="muted">Add seniority, work mode or currency if they matter. You can edit the plan before Scout searches.</p>'+
     '<div class="actions"><button class="primary">Create search plan</button></div></form>');
   $("#request").focus();
+  dialog.querySelectorAll(".examples button").forEach(button => button.onclick = () => {
+    $("#request").value = button.textContent;
+    $("#request").focus();
+  });
   $("#new-request").onsubmit = e => {
     e.preventDefault();
     const request = $("#request").value.trim();
@@ -40,7 +60,7 @@ function navigate(key) {
   else location.hash = key;
 }
 async function submit(payload, form) {
-  const button = form.querySelector("button");
+  const button = form.querySelector("button.primary");
   button.disabled = true;
   try {
     const response = await fetch("/run", {method:"POST", headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
@@ -51,6 +71,7 @@ async function submit(payload, form) {
       localStorage.setItem("scout-runs",JSON.stringify(stored));
     }
     dialog.close();
+    window.scrollTo(0,0);
     navigate(data.id);
   } catch (error) {
     button.disabled = false;
@@ -59,10 +80,48 @@ async function submit(payload, form) {
   }
 }
 
+// Searching and analyzing can repeat together when there are too few matches.
+function steps(stage) {
+  const current = {intake:0, clarify:0, review:1, search:2, extract:2, render:3, complete:4}[stage];
+  if (current == null) return "";
+  return '<ol class="steps" aria-label="Search progress">'+
+    ["Request","Plan","Research","Brief"].map((label,i) =>
+      '<li '+(i===current?'aria-current="step"':i<current?'class="done"':'')+'>'+
+      '<span aria-hidden="true">'+(i<current?"&#10003;":i+1)+'</span>'+label+'</li>').join("")+'</ol>';
+}
+
+function activity(state) {
+  const searches = state.searches || [];
+  const found = searches.reduce((sum,s) => sum + s.rows, 0);
+  const finished = state.stage === "complete";
+  const reading = state.stage === "extract";
+  const read = state.read ?? 0;
+  const count = state.count ?? 0;
+  const attempts = searches.length;
+  const attemptStat = finished ? [attempts,attempts===1 ? "Search attempt" : "Search attempts"] :
+    [attempts+" / 3","Searches done"];
+  const stats = [attemptStat,[found,"Ads found"],
+    finished ? [state.brief.evidence.length,"Matching ads"] : [read,"Ads analyzed"]];
+  const metrics = '<div class="metrics activity">'+stats.map(([value,label]) =>
+    '<div><strong>'+escapeText(value)+'</strong><small>'+label+'</small></div>').join("")+'</div>';
+  const status = reading ? 'Analyzed '+read+' of '+count+' distinct ads' :
+    state.stage === "render" ? "Putting the evidence together" :
+    attempts === 0 ? "Running the first search" :
+    attempts < 3 ? "Checking coverage and broadening the search if needed" : "Checking the final results";
+  const meter = finished ? "" : '<div class="meter"><span class="live"></span><span id="phase">'+status+'</span>'+
+    '<progress aria-labelledby="phase"'+(reading && count ? ' max="'+count+'" value="'+read+'"' : '')+'></progress></div>';
+  const rows = searches.map((s,i) =>
+    '<li><span class="attempt">'+(i+1)+'</span><div><strong>'+escapeText(s.keywords || s.title)+
+    '</strong><small>'+escapeText(s.radius)+' km &middot; '+escapeText(s.new_ids)+' new ad IDs</small></div>'+
+    '<b>'+escapeText(s.rows)+' found</b></li>').join("");
+  return metrics + meter + (rows ? '<ol class="attempts" aria-label="Completed search attempts">'+rows+'</ol>' : "")+
+    '<p class="muted hint">Adzuna can return the same ad more than once. Scout removes repeats and unusable ads before analysis.</p>';
+}
+
 function progress(state) {
   const headings = {intake:"Understanding the request",search:"Searching job listings",
-    extract:"Reading the postings",render:"Preparing the brief",clarify:"A little more detail",
-    review:"Review search plan",error:"Search interrupted"};
+    extract:"Analyzing job ads",render:"Preparing the brief",clarify:"Help Scout narrow it down",
+    review:"Review your search plan",error:"Search interrupted"};
   const interactive = ["review","clarify","error"].includes(state.stage);
   let body = "";
   if (state.stage === "clarify") {
@@ -70,7 +129,7 @@ function progress(state) {
       '<div class="actions"><button class="primary">Continue</button></div>';
   } else if (state.stage === "review") {
     const plan = state.plan;
-    body = '<p>'+escapeText(plan.place)+', '+escapeText(state.country.toUpperCase())+' &middot; Up to three searches within 5, 15 and 30 km.</p>'+
+    body = '<p>'+escapeText(plan.place)+', '+escapeText(state.country.toUpperCase())+' &middot; Scout starts within 5 km and expands to 15 km, then 30 km, only if more matches are needed.</p>'+
       '<label for="title0">Primary title and alternatives</label>'+
       [0,1,2].map(i => '<input id="title'+i+'" aria-label="Search title '+(i+1)+'" maxlength="90" '+(i===0?"required":"")+
         ' placeholder="Optional alternative" value="'+escapeText(plan.titles[i])+'">').join("")+
@@ -86,12 +145,16 @@ function progress(state) {
       '<div class="actions"><button class="primary">Approve and search</button></div>';
   } else if (state.stage === "error") {
     body = '<p>'+escapeText(state.message)+'</p><div class="actions"><button class="primary">Retry saved step</button></div>';
+  } else if (state.stage === "intake") {
+    body = '<p class="muted hint">Checking the role, location and any preferences you included.</p>';
   } else {
-    body = (state.searches || []).map(s => '<p>'+escapeText(s.keywords || s.title)+' &middot; '+s.radius+' km &middot; '+s.rows+' returned</p>').join("");
-    if (state.count) body += '<p class="muted">'+state.read+' of '+state.count+' distinct ads analyzed</p>';
+    body = activity(state);
   }
-  main.innerHTML = '<section class="card focus"><p class="eyebrow">'+(interactive?"":'<span class="live"></span>')+
-    'Market search</p><h1>'+headings[state.stage]+'</h1><p class="muted">'+escapeText(stored[id])+'</p><form>'+body+'</form></section>';
+  const label = state.stage === "error" ? "Paused" : interactive ? "Your input needed" : "In progress";
+  main.innerHTML = '<section class="card focus">'+steps(state.stage)+
+    '<p class="eyebrow">'+(!interactive && state.stage === "intake"?'<span class="live"></span>':'')+label+
+    '</p><h1>'+headings[state.stage]+'</h1><p class="muted">'+escapeText(stored[id])+'</p>'+
+    (interactive ? '<form>'+body+'</form>' : body)+'</section>';
   if (state.stage === "review") {
     const showBudget = () => {
       const pages = Math.min(12, Math.max(1, Math.ceil(Number($("#target").value)/20)));
@@ -110,11 +173,13 @@ function progress(state) {
       }
       submit({id,stage:state.stage,answer},e.currentTarget);
     };
-  } else timer = setTimeout(load, 950);
+  }
 }
-async function load() {
+async function load(previous) {
   clearTimeout(timer);
-  id = location.hash.slice(1) || "dallas";
+  const nextId = location.hash.slice(1) || "dallas";
+  if (id !== nextId) window.scrollTo(0,0);
+  id = nextId;
   const number = ++requestNumber;
   try {
     const response = await fetch("/run/"+encodeURIComponent(id));
@@ -124,7 +189,14 @@ async function load() {
     if (state.stage === "complete") {
       brief = state.brief;
       report("overview");
-    } else progress(state);
+    } else if (["review","clarify","error"].includes(state.stage)) {
+      progress(state);
+    } else {
+      // Leave unchanged content in place for screen readers and keyboard users.
+      const snapshot = JSON.stringify(state);
+      if (snapshot !== previous) progress(state);
+      timer = setTimeout(() => load(snapshot), 950);
+    }
   } catch (e) {
     if (number === requestNumber) {
       main.innerHTML = '<div class="card focus"><h2>Unable to load this run</h2><p>'+escapeText(e.message)+
@@ -165,8 +237,10 @@ function report(tab,skill) {
   if (tab==="overview") overview();
   if (tab==="evidence") evidence(skill);
   if (tab==="log") {
-    $("#view").innerHTML = '<section class="card"><h2>Search log</h2><ul>'+
-      brief.notes.map(n=>'<li>'+escapeText(n)+'</li>').join("")+'</ul></section>';
+    $("#view").innerHTML = '<section class="card">'+steps("complete")+'<h2>Search complete</h2>'+
+      activity({stage:"complete", searches:brief.searches, brief})+
+      '<p>'+escapeText(brief.summary)+'</p><details><summary>Full run notes</summary><ul>'+
+      brief.notes.map(n=>'<li>'+escapeText(n)+'</li>').join("")+'</ul></details></section>';
   }
 }
 function overview() {
