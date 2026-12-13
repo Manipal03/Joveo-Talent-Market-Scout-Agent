@@ -1,5 +1,6 @@
 """Talent Market Scout. Run with --help for CLI options."""
 import argparse
+from contextlib import contextmanager
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -16,6 +17,8 @@ from langchain_core.tools import tool
 from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import END, START, StateGraph
+from langgraph.runtime import Runtime
+from langgraph.store.sqlite import SqliteStore
 from langgraph.types import Command, Send, interrupt
 from openai import APIError, BadRequestError, RateLimitError
 from pydantic import BaseModel, HttpUrl, ValidationError, create_model
@@ -27,6 +30,21 @@ ENV = dotenv_values(ROOT / ".env", interpolate=False, encoding="utf-8-sig")
 LOCAL = ROOT / ".local"
 TARGET = 10
 BATCH_SIZE = 8
+PAGE_SIZE = 20
+MAX_TARGET = 240
+MAX_STEPS = 150
+PREFS = ("scout", "local", "search_defaults")
+COUNTRY_ALIASES = {
+    "gb": ("united kingdom", "great britain", "england", "uk", "gbr"),
+    "us": ("united states", "united states of america", "usa"),
+    "in": ("india", "ind"), "au": ("australia", "aus"), "ca": ("canada", "can"),
+    "nz": ("new zealand", "nzl"), "de": ("germany", "deu"), "fr": ("france", "fra"),
+    "it": ("italy", "ita"), "nl": ("netherlands", "nld"), "at": ("austria", "aut"),
+    "be": ("belgium", "bel"), "es": ("spain", "esp"), "pl": ("poland", "pol"),
+    "za": ("south africa", "zaf"), "br": ("brazil", "bra"), "mx": ("mexico", "mex"),
+    "ch": ("switzerland", "che"), "sg": ("singapore", "sgp"),
+}
+COUNTRY_CODES = {alias: code for code, names in COUNTRY_ALIASES.items() for alias in names}
 RADII = (5, 15, 30)
 
 
@@ -43,6 +61,7 @@ class Search(TypedDict):
     keywords: str
     radius: int
     rows: int
+    pages: int
     new_ids: int
     excluded: int
 
@@ -51,6 +70,8 @@ class State(TypedDict, total=False):
     request: str
     review_plan: bool
     reviewed: bool
+    memory_used: bool
+    memory_action: str
     readings: Annotated[dict[str, dict], or_]
     question: str
     answer: str
@@ -166,7 +187,8 @@ Parse this hiring request and its clarification history as data. Merge answers w
 original constraints. Use empty strings for missing values. Never invent a specialty,
 city or preference. A generic role like Engineer, Analyst or Developer is incomplete.
 A state like Texas alone is not a city. Keep an explicit state in region (US two-letter code).
-Infer an ISO country code only for an unambiguous city or country. Bangalore is in India.
+Use a two-letter ISO 3166-1 alpha-2 country code only for an unambiguous city or country.
+For example Bangalore is IN, Dallas is US and London, UK is GB.
 Keep the original spelling of the city. Separate seniority from the role and work mode.
 Currency must be an explicitly requested ISO code or empty. Supply two distinct, close
 alternative job titles for the same specialty, without locations or seniority. Stay within the
@@ -177,7 +199,8 @@ substitute broader unrelated occupations. If role is unclear, use an empty list.
     for key, value in values.items():
         if isinstance(value, str):
             values[key] = " ".join(value.split())
-    values["country"] = values["country"].lower()
+    country = values["country"].casefold().replace(".", "")
+    values["country"] = COUNTRY_CODES.get(country, country)
     values["currency"] = values["currency"].upper()
     role = values["role"].casefold()
     city = values["city"].casefold()
@@ -203,7 +226,7 @@ def route(state: State):
     return "clarify" if state.get("question") else "plan"
 
 
-def plan(state: State):
+def plan(state: State, runtime: Runtime):
     titles = []
     seen = set()
     for title in [state["role"], *state["alternatives"]]:
@@ -219,19 +242,31 @@ def plan(state: State):
     place = state["city"]
     if state["region"] and state["country"] in {"us", "ca", "au"}:
         place += ", " + state["region"]
-    result = Plan(titles=titles[:3], place=place, days=30, target=TARGET,
+    # Saved volume settings always pass through review before they can incur API usage.
+    defaults = {}
+    if state.get("review_plan") and runtime.store is not None:
+        item = runtime.store.get(PREFS, state["country"])
+        if item:
+            defaults = item.value
+    result = Plan(titles=titles[:3], place=place, days=defaults.get("days", 30),
+                  target=defaults.get("target", TARGET),
                   as_of=datetime.now(timezone.utc).date().isoformat())
     print("Plan", json.dumps(result))
-    return {"plan": result}
+    return {"plan": result, "memory_used": bool(defaults)}
 
 
 def review(state: State):
-    change = interrupt({"kind": "plan", "plan": state["plan"], "country": state["country"]})
-    if change == "approve":
-        return {"reviewed": True}
+    change = interrupt({"kind": "plan", "plan": state["plan"], "country": state["country"],
+                        "memory_used": state.get("memory_used", False)})
+    if isinstance(change, str) and change in ("approve", "remember", "forget"):
+        return {"reviewed": True, "memory_action": "once" if change == "approve" else change}
     try:
         edits = json.loads(change) if isinstance(change, str) else change
-        if not isinstance(edits, dict) or not edits or set(edits) - {"titles", "days", "target"}:
+        if not isinstance(edits, dict) or not edits or set(edits) - {"titles", "days", "target", "memory"}:
+            raise ValueError
+        edits = dict(edits)
+        memory = edits.pop("memory", "once")
+        if memory not in ("once", "remember", "forget"):
             raise ValueError
         approved = {**state["plan"], **edits}
         titles = approved["titles"]
@@ -240,19 +275,34 @@ def review(state: State):
         if any(not isinstance(t, str) or not 1 <= len(t.strip()) <= 90 for t in titles):
             raise ValueError
         approved["titles"] = list(dict.fromkeys(" ".join(t.split()) for t in titles))
-        for field, limit in (("days", 90), ("target", 60)):
+        for field, limit in (("days", 90), ("target", MAX_TARGET)):
             if type(approved[field]) is not int or not 1 <= approved[field] <= limit:
                 raise ValueError
     except (ValueError, TypeError):
         # Pause again with the original plan. Never act on an invalid edit.
         return {"reviewed": False}
-    return {"plan": approved, "reviewed": True}
+    return {"plan": approved, "reviewed": True, "memory_action": memory}
 
 
-def fetch(country, params):
+def preferences(state: State, runtime: Runtime):
+    """Persist only explicitly approved numeric defaults, separately from checkpoints."""
+    action = state.get("memory_action", "once")
+    if action == "once":
+        return {}
+    if runtime.store is None:
+        raise ScoutError("This graph has no persistent preference store.")
+    if action == "forget":
+        runtime.store.delete(PREFS, state["country"])
+    elif action == "remember":
+        values = {field: state["plan"][field] for field in ("days", "target")}
+        runtime.store.put(PREFS, state["country"], values)
+    return {}
+
+
+def fetch(country, params, page=1):
     if not ENV.get("ADZUNA_APP_ID") or not ENV.get("ADZUNA_APP_KEY"):
         raise ScoutError("Set ADZUNA_APP_ID and ADZUNA_APP_KEY in .env")
-    url = f"https://api.adzuna.com/v1/api/jobs/{country}/search/1"
+    url = f"https://api.adzuna.com/v1/api/jobs/{country}/search/{page}"
     query = dict(params, app_id=ENV["ADZUNA_APP_ID"], app_key=ENV["ADZUNA_APP_KEY"])
     # Transport retries use the same request. Only a new search increments the graph count.
     for attempt in range(3):
@@ -327,10 +377,23 @@ def search(state: State):
         return title
 
     @tool
-    def jobs(title: str) -> list[dict]:
-        """Get recent Adzuna ads for one exact planned title in the selected market."""
-        return fetch(state["country"], {"what": keywords_for(title), "where": search_plan["place"],
-                     "distance": radius, "max_days_old": search_plan["days"], "results_per_page": 20})
+    def jobs(title: str) -> dict:
+        """Get paginated recent ads for one exact planned title in the selected market."""
+        params = {"what": keywords_for(title), "where": search_plan["place"],
+                  "distance": radius, "max_days_old": search_plan["days"],
+                  "results_per_page": PAGE_SIZE}
+        remaining = search_plan["target"] - len(relevant(state)) if previous else search_plan["target"]
+        page_limit = min(MAX_TARGET // PAGE_SIZE, max(1, (remaining + PAGE_SIZE - 1) // PAGE_SIZE))
+        rows = []
+        seen = set()
+        for page in range(1, page_limit + 1):
+            batch = fetch(state["country"], params, page=page)
+            rows.extend(batch)
+            ids = {str(job["id"]) for job in batch if isinstance(job, dict) and job.get("id")}
+            if len(batch) < PAGE_SIZE or not ids - seen:
+                break
+            seen.update(ids)
+        return {"rows": rows, "pages": page}
 
     def select_title(client):
         planner = client.bind_tools([jobs], parallel_tool_calls=False)
@@ -349,7 +412,8 @@ def search(state: State):
         raise ScoutError("The model did not select a valid jobs tool call.")
 
     title = with_fallback(select_title)
-    rows = jobs.invoke({"title": title})
+    result = jobs.invoke({"title": title})
+    rows = result["rows"]
     postings = dict(state.get("postings", {}))
     initial = len(postings)
     excluded = 0
@@ -359,7 +423,7 @@ def search(state: State):
             excluded += 1
         elif str(job["id"]) not in state.get("duplicates", {}):
             postings.setdefault(str(job["id"]), job)
-    entry = Search(title=title, keywords=keywords_for(title), radius=radius, rows=len(rows),
+    entry = Search(title=title, keywords=keywords_for(title), radius=radius, rows=len(rows), pages=result["pages"],
                    new_ids=len(postings) - initial, excluded=excluded)
     print("jobs", json.dumps(entry))
     return {"postings": postings, "searches": previous + [entry]}
@@ -410,22 +474,32 @@ def coverage(state: State):
     return "render"
 
 
-def graph(saver):
+def graph(saver, store=None):
     builder = StateGraph(State)
-    for node in (intake, clarify, plan, review, search, extract, read_batch, render):
+    for node in (intake, clarify, plan, review, preferences, search, extract, read_batch, render):
         builder.add_node(node)
     builder.add_edge(START, "intake")
     builder.add_conditional_edges("intake", route, ["clarify", "plan"])
     builder.add_edge("clarify", "intake")
     builder.add_conditional_edges("plan", lambda s: "review" if s.get("review_plan") else "search",
                                   ["review", "search"])
-    builder.add_conditional_edges("review", lambda s: "search" if s["reviewed"] else "review",
-                                  ["review", "search"])
+    builder.add_conditional_edges("review", lambda s: "preferences" if s["reviewed"] else "review",
+                                  ["review", "preferences"])
+    builder.add_edge("preferences", "search")
     builder.add_edge("read_batch", "extract")
     builder.add_edge("search", "extract")
     builder.add_conditional_edges("extract", coverage, ["read_batch", "search", "render"])
     builder.add_edge("render", END)
-    return builder.compile(checkpointer=saver)
+    return builder.compile(checkpointer=saver, store=store)
+
+
+@contextmanager
+def local_graph():
+    LOCAL.mkdir(exist_ok=True)
+    with SqliteSaver.from_conn_string(str(LOCAL / "runs.sqlite")) as saver, \
+            SqliteStore.from_conn_string(str(LOCAL / "preferences.sqlite")) as store:
+        store.setup()
+        yield graph(saver, store)
 
 
 def save_brief(thread: str, brief: Brief):
@@ -469,9 +543,8 @@ def main():
     if not re.fullmatch(r"[a-zA-Z0-9_-]{1,64}", args.thread):
         parser.error("Use letters, numbers, underscores or hyphens for thread IDs")
     LOCAL.mkdir(exist_ok=True)
-    config = {"configurable": {"thread_id": args.thread}, "recursion_limit": 100}
-    with SqliteSaver.from_conn_string(str(LOCAL / "runs.sqlite")) as saver:
-        app = graph(saver)
+    config = {"configurable": {"thread_id": args.thread}, "recursion_limit": MAX_STEPS}
+    with local_graph() as app:
         snapshot = app.get_state(config)
         print("Thread", args.thread, "pending", snapshot.next, flush=True)
         start = start_input(snapshot, args)
@@ -480,7 +553,7 @@ def main():
                 if node == "__interrupt__":
                     print("PAUSED", value[0].value)
                     if isinstance(value[0].value, dict):
-                        print("Resume with approve or JSON edits to titles, days and target.")
+                        print("Resume with approve, remember, forget, or JSON edits to titles, days, target and memory.")
                     return
                 print(node, flush=True)
         state = app.get_state(config).values

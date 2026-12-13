@@ -354,10 +354,18 @@ def render(state):
         notes.extend([turn["question"], f"Answer: {turn['answer']}"])
     if state.get("reviewed"):
         notes.append("Search plan reviewed before fetching.")
+    if state.get("memory_used"):
+        notes.append("Started from saved lookback and target defaults for this country.")
+    if state.get("memory_action") == "remember":
+        notes.append("Saved the approved lookback and target for future plan reviews.")
+    if state.get("memory_action") == "forget":
+        notes.append("Cleared saved defaults for this country.")
     notes.append(f"Adzuna through {today}, {plan['days']} days, target {plan['target']} distinct matches.")
     notes.append("Planned titles: " + " / ".join(plan["titles"]))
     for entry in state["searches"]:
-        notes.append(f"{entry.get('keywords', entry['title'])} within {entry['radius']} km: {entry['rows']} rows, "
+        page_count = entry.get("pages", 1)
+        page_note = f"{page_count} pages, " if page_count > 1 else ""
+        notes.append(f"{entry.get('keywords', entry['title'])} within {entry['radius']} km: {page_note}{entry['rows']} rows, "
                      f"{entry['new_ids']} new IDs, {entry['excluded']} unusable rows.")
     for duplicate, original in state.get("duplicates", {}).items():
         notes.append(f"Merged repost {duplicate} into {original}.")

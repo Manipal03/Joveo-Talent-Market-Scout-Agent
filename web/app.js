@@ -75,7 +75,13 @@ function progress(state) {
       [0,1,2].map(i => '<input id="title'+i+'" aria-label="Search title '+(i+1)+'" maxlength="90" '+(i===0?"required":"")+
         ' placeholder="Optional alternative" value="'+escapeText(plan.titles[i])+'">').join("")+
       '<div class="row"><label>Lookback (days)<input id="days" type="number" required min="1" max="90" value="'+plan.days+'"></label>'+
-      '<label>Target matches<input id="target" type="number" required min="1" max="60" value="'+plan.target+'"></label></div>'+
+      '<label>Target matches<input id="target" type="number" required min="1" max="240" value="'+plan.target+'"></label></div>'+
+      '<label for="memory">Search defaults for '+escapeText(state.country.toUpperCase())+'</label>'+
+      '<select id="memory"><option value="once">Apply to this run only</option>'+
+      '<option value="remember">Remember days and target across runs</option>'+
+      (state.memory_used?'<option value="forget">Forget saved defaults after this run</option>':'')+'</select>'+
+      (state.memory_used?'<p class="muted">Using saved days and target for this country. Edit them above to override.</p>':'')+
+      '<p id="budget" class="muted"></p>'+
       '<p class="muted">Title edits change retrieval. The original role and preferences still determine relevance.</p>'+
       '<div class="actions"><button class="primary">Approve and search</button></div>';
   } else if (state.stage === "error") {
@@ -86,13 +92,21 @@ function progress(state) {
   }
   main.innerHTML = '<section class="card focus"><p class="eyebrow">'+(interactive?"":'<span class="live"></span>')+
     'Market search</p><h1>'+headings[state.stage]+'</h1><p class="muted">'+escapeText(stored[id])+'</p><form>'+body+'</form></section>';
+  if (state.stage === "review") {
+    const showBudget = () => {
+      const pages = Math.min(12, Math.max(1, Math.ceil(Number($("#target").value)/20)));
+      $("#budget").textContent = "Up to "+pages+" page"+(pages===1?"":"s")+" per search. Larger targets use more API quota.";
+    };
+    $("#target").oninput = showBudget;
+    showBudget();
+  }
   if (interactive) {
     main.querySelector("form").onsubmit = e => {
       e.preventDefault();
       let answer = $("#answer")?.value.trim();
       if (state.stage === "review") {
         answer = {titles:[0,1,2].map(i=>$("#title"+i).value.trim()).filter(Boolean),
-          days:Number($("#days").value),target:Number($("#target").value)};
+          days:Number($("#days").value),target:Number($("#target").value),memory:$("#memory").value};
       }
       submit({id,stage:state.stage,answer},e.currentTarget);
     };

@@ -1,5 +1,8 @@
 """Offline regressions. No network, provider credentials or persistent checkpoints."""
 import argparse
+from threading import Barrier
+from tempfile import TemporaryDirectory
+from pathlib import Path
 from contextlib import redirect_stdout
 from datetime import datetime, timezone
 from io import StringIO
@@ -52,8 +55,22 @@ class FlowTests(unittest.TestCase):
         self.fetch = self.enterContext(patch.object(scout, "fetch", return_value=[]))
 
     def test_clear_and_over_200_in_batches(self):
-        self.fetch.return_value = [ad(i) for i in range(205)]
-        result = self.app.invoke({"request": "Data Analyst, Bangalore"}, self.config)
+        # Exercise actual page boundaries and prove two model calls overlap.
+        def page_of_ads(country, params, page):
+            start = (page - 1) * params["results_per_page"]
+            return [ad(i) for i in range(start, min(start + 20, 205))]
+
+        both_running = Barrier(2)
+
+        def concurrent_read(schema, prompt, payload):
+            if schema is not scout.Intent:
+                both_running.wait(timeout=10)
+            return classify(schema, prompt, payload)
+
+        self.fetch.side_effect = page_of_ads
+        self.reader.side_effect = concurrent_read
+        self.app.invoke({"request": "Data Analyst, Bangalore", "review_plan": True}, self.config)
+        result = self.app.invoke(Command(resume={"target": 205}), self.config)
         self.assertFalse(result["question"])
         self.assertFalse(result["dialogue"])
         self.assertEqual(len(result["brief"]["evidence"]), 205)
@@ -61,8 +78,49 @@ class FlowTests(unittest.TestCase):
         batches = [len(call.args[2]["ads"]) for call in self.reader.call_args_list[1:]]
         self.assertEqual(sum(batches), 205)
         self.assertLessEqual(max(batches), scout.BATCH_SIZE)
-        self.fetch.assert_called_once()
+        self.assertEqual([c.kwargs["page"] for c in self.fetch.call_args_list], list(range(1,12)))
+        self.assertEqual(result["searches"][0]["pages"], 11)
         self.model.return_value.bind_tools.assert_called_once()
+
+    def test_clear_country_names_and_codes_route_directly(self):
+        for label, code in [("India","in"),("IND","in"),("U.S.A.","us"),("UK","gb"),("GB","gb")]:
+            self.reader.side_effect = [intent(country=label)]
+            parsed = scout.intake({"request":"Data Analyst, Bangalore, India"})
+            self.assertEqual(parsed["country"],code)
+            self.assertEqual(scout.route(parsed),"plan")
+
+    def test_cross_thread_memory_survives_restart_and_can_be_forgotten(self):
+        folder = self.enterContext(TemporaryDirectory())
+        self.enterContext(patch.object(scout, "LOCAL", Path(folder)))
+
+        def open_plan(key, change=None):
+            config = {"configurable": {"thread_id": key}}
+            with scout.local_graph() as app:
+                reply = app.invoke({"request":"Data Analyst, Bangalore", "review_plan":True}, config)
+                proposal = reply["__interrupt__"][0].value
+                if change is not None:
+                    app.invoke(Command(resume=change), config)
+                return proposal
+
+        initial = open_plan("save", {"memory":"remember", "days":14, "target":6})
+        self.assertFalse(initial["memory_used"])
+        recalled = open_plan("repeat", {"days":7})
+        self.assertTrue(recalled["memory_used"])
+        self.assertEqual((recalled["plan"]["days"], recalled["plan"]["target"]), (14, 6))
+        with scout.SqliteStore.from_conn_string(str(Path(folder)/"preferences.sqlite")) as store:
+            self.assertEqual(store.get(scout.PREFS,"in").value, {"days":14, "target":6})
+            self.assertIsNone(store.get(scout.PREFS,"us"))
+        self.assertEqual(open_plan("clear", "forget")["plan"]["days"], 14)
+        reset = open_plan("last")
+        self.assertFalse(reset["memory_used"])
+        self.assertEqual(reset["plan"]["days"], 30)
+
+    def test_pagination_stops_on_repeated_page(self):
+        self.fetch.return_value = [ad(i) for i in range(20)]
+        self.app.invoke({"request":"Data Analyst, Bangalore","review_plan":True},self.config)
+        result = self.app.invoke(Command(resume={"target":240}),self.config)
+        self.assertEqual([item["pages"] for item in result["searches"]],[2,2,2])
+        self.assertEqual(len(result["brief"]["evidence"]),20)
 
     def test_resume_same_thread_and_still_vague(self):
         incomplete = intent(role="", city="", region="TX", country="US")

@@ -7,9 +7,8 @@ from urllib.parse import urlsplit
 from uuid import uuid4
 
 from langgraph.types import Command
-from langgraph.checkpoint.sqlite import SqliteSaver
 
-from scout import Brief, LOCAL, ROOT, ScoutError, graph, save_brief
+from scout import Brief, LOCAL, ROOT, MAX_STEPS, ScoutError, local_graph, save_brief
 
 PORT = 8765
 HOSTS = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
@@ -22,19 +21,20 @@ runs = {}
 
 
 def config(key):
-    return {"configurable": {"thread_id": key}, "recursion_limit": 100}
+    return {"configurable": {"thread_id": key}, "recursion_limit": MAX_STEPS}
 
 
 def read_snapshot(key):
-    with SqliteSaver.from_conn_string(str(LOCAL / "runs.sqlite")) as db:
-        snapshot = graph(db).get_state(config(key))
+    with local_graph() as app:
+        snapshot = app.get_state(config(key))
     if not snapshot.values:
         raise ValueError("Unknown run")
     if snapshot.interrupts:
         value = snapshot.interrupts[0].value
         if isinstance(value, str):
             return {"stage": "clarify", "question": value}
-        return {"stage": "review", "plan": value["plan"], "country": value["country"]}
+        return {"stage": "review", "plan": value["plan"], "country": value["country"],
+                "memory_used": value.get("memory_used", False)}
     if snapshot.next:
         return {"stage": "error", "message": "The last step was interrupted. Retry this run."}
     brief = Brief.model_validate(snapshot.values["brief"])
@@ -60,8 +60,7 @@ def update(key, value):
 
 def execute(key, command):
     try:
-        with SqliteSaver.from_conn_string(str(LOCAL / "runs.sqlite")) as db:
-            app = graph(db)
+        with local_graph() as app:
             for state in app.stream(command, config(key), stream_mode="values"):
                 if not state or state.get("__interrupt__"):
                     continue

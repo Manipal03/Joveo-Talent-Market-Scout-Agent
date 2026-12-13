@@ -43,7 +43,13 @@ To add an approval step to the CLI, run
 .\.venv\Scripts\python.exe scout.py --thread plan01 --resume approve
 ```
 
-At that pause the CLI also accepts a JSON object containing titles (one to three), days (1 to 90) or target (1 to 60). The browser offers fields for the same changes. On a temporary provider error, use --thread with the same ID and --retry. A pending question requires --resume. A successful run writes .local/<thread>/brief.json and brief.md. Checkpoints live in .local/runs.sqlite.
+At that pause the CLI also accepts a JSON object containing titles (one to three), days (1 to 90) or target (1 to 240). The browser offers fields for the same changes. On a temporary provider error, use --thread with the same ID and --retry. A pending question requires --resume. A successful run writes .local/<thread>/brief.json and brief.md. Checkpoints live in .local/runs.sqlite.
+
+### Cross-run memory
+
+The browser and CLI share one local workspace. Review is required before reusing preferences. Choose **Remember days and target across runs** or answer a CLI plan pause with **remember**. The next reviewed request in that country starts with those defaults. A one-time edit leaves them alone. Choose **Forget saved defaults after this run** or answer **forget** to clear the country's defaults. Plain CLI requests bypass preferences.
+
+The LangGraph SqliteStore in .local/preferences.sqlite stores just the lookback and target in a country-specific namespace. This is separate from the SQLite checkpoint that resumes an individual run. On a shared PC, use a separate project folder for each user.
 
 ## Verify
 
@@ -51,11 +57,11 @@ At that pause the CLI also accepts a JSON object containing titles (one to three
 .\.venv\Scripts\python.exe -m unittest -v test_scout
 ```
 
-The offline suite uses synthetic ads and mocked providers. It covers a 205-ad input, interruption, wrong threads, retries, salary statistics, duplicate listings, optional preferences, malformed model output and recovery from partial batches. The saved examples are actual searches. The [clear JSON](samples/clear/brief.json) and [ambiguous JSON](samples/ambiguous/brief.json) include the original request, questions, answers, plan, searches and evidence. Results vary as listings and models change.
+The offline suite uses synthetic ads and mocked providers. It covers 205 ads across 11 fixture pages with a two-worker concurrency check, opt-in memory across separate connections, interruption, wrong threads, retries, salary statistics, duplicate listings, optional preferences, malformed model output and recovery from partial batches. The saved examples are actual searches. The [clear JSON](samples/clear/brief.json) and [ambiguous JSON](samples/ambiguous/brief.json) include the original request, questions, answers, plan, searches and evidence. Results vary as listings and models change. For an offline large-run check, run python -m unittest test_scout.FlowTests.test_clear_and_over_200_in_batches in the virtual environment. The test uses a synchronization barrier so a serial implementation fails.
 
 ## How to interpret the brief
 
-- A query reads one page of up to 20 results, scoped to 5 km, then 15 and 30 km when needed. Two expansion attempts are the maximum. A target is a stopping rule, never a guarantee.
+- A query reads up to 20 results per page. The number of pages depends on the remaining target, capped at 12 per title. The default target of ten uses one page. Scope starts at 5 km, then widens to 15 and 30 km when needed. Two expansion attempts are the maximum. A target is a stopping rule, never a guarantee.
 - Skills must occur in the ad. A posting contributes at most once per normalized skill. Medium needs five ads across three named advertisers. High needs ten across five. The breadth requirement limits the influence of repeat advertisers. These thresholds are heuristics.
 - The disclosure fraction uses all relevant ads as the denominator. Confirmed amounts must be non-predicted and consistent with a visible snippet, currency and pay period. The salary band requires four comparable observations. Annualized range midpoints use inclusive quartiles. Hourly or daily amounts and foreign currency conversions are excluded.
 - Source data comes from [Adzuna](https://www.adzuna.com/). [Search API](https://developer.adzuna.com/docs/search) and [usage terms](https://developer.adzuna.com/docs/terms_of_service). Ads expire. Snippets can omit details, agencies can represent several clients, and identical ads can have multiple IDs. Search results reflect observed advertising activity. Candidate supply, total vacancies and time to hire remain unknown.
