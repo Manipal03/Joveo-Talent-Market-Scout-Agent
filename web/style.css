@@ -107,6 +107,10 @@ footer.wrap{padding:28px 0 40px}
 .how li{position:relative;padding-left:38px;margin:17px 0}
 .how li:before,.attempt{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;color:var(--green);background:var(--mint);font-size:13px;font-weight:650}
 .how li:before{counter-increment:item;content:counter(item);position:absolute;left:0}
+.author{padding-top:15px;border-top:1px solid var(--line)}
+.author h3{color:var(--green);margin-bottom:4px}
+.author p{font-size:14px}
+.author+.actions{gap:10px}
 .credit{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:15px;margin-top:20px}
 .credit strong{color:var(--green)}
 .examples{display:flex;align-items:center;flex-wrap:wrap;gap:7px;color:var(--muted);font-size:13px;margin:12px 0 18px}
@@ -146,6 +150,7 @@ progress::-webkit-progress-value{background:#16816b;border-radius:8px}
   .examples span{width:100%}
   dialog{padding:19px}
   .intro{padding:15px}
+  .author+.actions>*{width:auto;flex:1;padding:9px 5px;gap:4px;white-space:nowrap;font-size:13px}
   .attempts li{gap:8px}
 }
 @media(max-width:370px){
@@ -156,3 +161,5 @@ progress::-webkit-progress-value{background:#16816b;border-radius:8px}
   .steps li{font-size:11px}
   .activity strong{font-size:20px}
 }
+
+@media(max-width:350px){.author+.actions>*{flex-basis:100%}}

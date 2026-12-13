@@ -1,6 +1,10 @@
 .env
+.env.*
+!.env.example
 .venv/
 __pycache__/
 .local/
-Joveo_Talent_Agent_Assessment.pdf
+*.[pP][dD][fF]
 mail.md.txt
+*.sqlite*
+*.py[cod]

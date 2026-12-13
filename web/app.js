@@ -25,12 +25,15 @@ $("#history").onclick = () => {
 };
 $("#about").onclick = () => {
   modal("About Scout",
-    '<div class="intro"><p class="eyebrow">Talent market scout</p><h3>Before you launch a hiring campaign</h3>'+
-    '<p>Explore what nearby employers are advertising, which skills they ask for and what pay they disclose.</p></div>'+
-    '<ol class="how"><li><strong>Describe the hire.</strong> Start with a role and city. Scout asks if it needs more detail.</li>'+
-    '<li><strong>Review the plan.</strong> Edit the titles and date range before Scout searches Adzuna.</li>'+
-    '<li><strong>Check the evidence.</strong> Open any skill to see the ads behind it. The outlook reflects job ads, not the number of available candidates.</li></ol>'+
-    '<div class="actions"><button id="try-search" class="primary">Try a search <span aria-hidden="true">&rarr;</span></button></div>'+
+    '<div class="intro"><p class="eyebrow">Talent market scout</p><h3>Plan your next hiring campaign</h3>'+
+    '<p>See which skills local employers ask for and what pay they disclose.</p></div>'+
+    '<ol class="how"><li><strong>Describe the hire.</strong> Give Scout a role and city.</li>'+
+    '<li><strong>Review the plan.</strong> Edit titles and dates before searching Adzuna.</li>'+
+    '<li><strong>Check the evidence.</strong> Select a skill to see the ads behind it.</li></ol>'+
+    '<section class="author" aria-labelledby="about-me"><h3 id="about-me">About me</h3>'+
+    '<p>Hi, I&rsquo;m Manipal. I built Scout so you can trace a hiring recommendation back to the job ads and see where the evidence runs out.</p></section>'+
+    '<div class="actions"><button id="try-search" class="primary">Try a search <span aria-hidden="true">&rarr;</span></button>'+
+    '<a class="secondary" id="github-profile" href="https://github.com/Manipal03" target="_blank" rel="noopener noreferrer">My GitHub <span aria-hidden="true">&#8599;</span></a></div>'+
     '<p class="credit">Built for the <strong>Joveo</strong> AI Enablement Engineer Fellowship.</p>');
   $("#try-search").onclick = () => {
     dialog.close();
