@@ -1,0 +1,6 @@
+.env
+.venv/
+__pycache__/
+.local/
+Joveo_Talent_Agent_Assessment.pdf
+mail.md.txt
