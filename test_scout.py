@@ -42,6 +42,7 @@ def choose(messages):
 
 class FlowTests(unittest.TestCase):
     def setUp(self):
+        self.enterContext(patch.object(scout, "ENV", {}))
         self.output = self.enterContext(redirect_stdout(StringIO()))
         self.app = scout.graph(InMemorySaver())
         self.config = {"configurable": {"thread_id": "test"}, "recursion_limit": 100}
@@ -102,6 +103,16 @@ class FlowTests(unittest.TestCase):
         self.assertEqual(result["seniority"], "Senior")
         self.assertEqual(result["brief"]["compensation"]["currency"], "INR")
 
+    def test_review_pause_edit_and_validation(self):
+        state = self.app.invoke({"request":"Data Analyst, Bangalore", "review_plan":True}, self.config)
+        self.assertEqual(state["__interrupt__"][0].value["kind"], "plan")
+        self.app.invoke(Command(resume={"days": -1}), self.config)
+        self.fetch.assert_not_called()
+        state = self.app.invoke(Command(resume={"days": 14, "target": 5, "titles":["BI Analyst"]}), self.config)
+        self.assertTrue(state["reviewed"])
+        self.assertEqual(self.fetch.call_args_list[0].args[1]["what"], "BI Analyst")
+        self.assertEqual(self.fetch.call_args_list[0].args[1]["max_days_old"], 14)
+
     def test_repeated_ids_and_reposts(self):
         row = dict(ad(1), description="SQL " * 40)
         copy = dict(row, id="2", company={"display_name": "Employer 1 Ltd"})
@@ -126,12 +137,12 @@ class FlowTests(unittest.TestCase):
         with self.assertRaises(scout.ScoutError):
             self.app.invoke({"request": "Data Analyst Bangalore"}, self.config)
         snapshot = self.app.get_state(self.config)
-        self.assertEqual(sum("reading" in j for j in snapshot.values["postings"].values()), 8)
+        self.assertTrue(snapshot.next)
         self.reader.side_effect = classify
         result = self.app.invoke(None, self.config)
         self.fetch.assert_called_once()
         self.assertEqual(len(result["brief"]["evidence"]), 11)
-        self.assertEqual(len(self.reader.call_args.args[2]["ads"]), 3)
+        self.assertEqual(sorted(len(c.args[2]["ads"]) for c in self.reader.call_args_list[1:]), [3, 3, 8])
 
 
 class ProviderTests(unittest.TestCase):
@@ -139,6 +150,16 @@ class ProviderTests(unittest.TestCase):
         self.enterContext(patch.object(scout, "ENV", {"ADZUNA_APP_ID": "local", "ADZUNA_APP_KEY": "local"}))
         self.get = self.enterContext(patch.object(httpx, "get"))
         self.sleep = self.enterContext(patch.object(scout, "sleep"))
+
+    @patch.object(scout, "model")
+    def test_fallback_after_malformed_primary(self, model):
+        primary, secondary = Mock(), Mock()
+        model.side_effect = [primary, secondary]
+        primary.with_structured_output.return_value.invoke.return_value = None
+        secondary.with_structured_output.return_value.invoke.return_value = intent()
+        with patch.dict(scout.ENV, GEMINI_API_KEY="offline"), redirect_stdout(StringIO()):
+            self.assertEqual(scout.structured(scout.Intent, "", {}).city, "Bangalore")
+        model.assert_called_with("gemini")
 
     def test_transport_and_rate_limit(self):
         self.get.side_effect = [httpx.ReadTimeout("timeout"), httpx.Response(429, headers={"Retry-After":"2"}),
@@ -200,6 +221,11 @@ class MarketTests(unittest.TestCase):
         self.assertIsNone(self.pay("Up to $100k per year",100000,100000).annual_midpoint)
         self.assertIsNone(self.pay("",None,None).annual_midpoint)
         self.assertIsNone(self.pay("$70k-$80k",70000,80000).annual_midpoint)
+
+    def test_explicit_period_and_shared_suffix(self):
+        self.assertEqual(self.pay("Annual salary: GBP 65-80k",65000,80000,"GBP","GBP").annual_midpoint,72500)
+        self.assertIsNone(self.pay("GBP 65-80k",65000,80000,"GBP","GBP").annual_midpoint)
+        self.assertIsNone(self.pay("Annual salary: GBP 65-80k",65000,90000,"GBP","GBP").annual_midpoint)
 
     def test_pay_quartiles_and_denominators(self):
         rows = [Mock(pay=self.pay(f"USD {x} per year", x, x)) for x in (40000,60000,80000,100000)]

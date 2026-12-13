@@ -179,6 +179,9 @@ def pay_for(job, local, requested):
             code = "INR"
         low = amount(match["low"], lpa)
         high = amount(match["high"] or match["low"], lpa)
+        if match["high"] and match["high"].strip().lower().endswith("k") and low < 1000 <= high:
+            # Shared suffix shorthand, e.g. GBP 65-80k. Both API bounds must still match.
+            low *= 1000
         if low > high or low <= 0:
             continue
         prefix = text[max(0, match.start() - 40):match.start()].lower()
@@ -197,14 +200,16 @@ def pay_for(job, local, requested):
         elif "week" in unit:
             factor = 52
         pair = [low, high]
-        annual = [x * factor for x in pair] if factor else None
+        if not unit and re.search(r"\b(?:annual|yearly|monthly|weekly) (?:base )?(?:salary|pay)\s*[:\-]?\s*$", prefix):
+            factor = 12 if "monthly" in prefix else 52 if "weekly" in prefix else 1
         if not factor and unit:
             fallback = Pay(disclosed=True, note="hourly or daily pay, hours or days not assumed")
             continue
+        annual = [x * factor for x in pair] if factor else None
         if bounds != pair and bounds != annual:
             continue
         if not factor:
-            return Pay(disclosed=True, note="hourly, daily or unspecified period")
+            return Pay(disclosed=True, note="unspecified pay period")
         if code != requested or code != local:
             return Pay(disclosed=True, note="currency mismatch, no FX conversion")
         return Pay(disclosed=True, annual_midpoint=round(sum(annual) / 2, 2),
@@ -347,6 +352,8 @@ def render(state):
     notes = [f"Request: {state['request']}"]
     for turn in state.get("dialogue", []):
         notes.extend([turn["question"], f"Answer: {turn['answer']}"])
+    if state.get("reviewed"):
+        notes.append("Search plan reviewed before fetching.")
     notes.append(f"Adzuna through {today}, {plan['days']} days, target {plan['target']} distinct matches.")
     notes.append("Planned titles: " + " / ".join(plan["titles"]))
     for entry in state["searches"]:
