@@ -1,0 +1,479 @@
+{
+  "status": "complete",
+  "recommended_title": "Data Engineer",
+  "market": "Dallas, TX, US",
+  "summary": "Of 20 distinct ads reviewed, 19 matched the request and 8 of those appeared in the past week. Python appeared in 6 matching ads. Annual pay evidence is too limited to recommend a band.",
+  "insights": [
+    {
+      "skill": "Python",
+      "evidence_count": 6,
+      "advertiser_count": 6,
+      "confidence": "Medium",
+      "ids": [
+        "5989977491",
+        "5989980217",
+        "5993506862",
+        "5969519447",
+        "5968048806",
+        "5994980300"
+      ]
+    },
+    {
+      "skill": "Spark",
+      "evidence_count": 5,
+      "advertiser_count": 5,
+      "confidence": "Medium",
+      "ids": [
+        "5989977491",
+        "5989980217",
+        "5998007155",
+        "5968048806",
+        "5976478519"
+      ]
+    },
+    {
+      "skill": "SQL",
+      "evidence_count": 5,
+      "advertiser_count": 5,
+      "confidence": "Medium",
+      "ids": [
+        "5989980217",
+        "5993506862",
+        "5969519447",
+        "5968048806",
+        "5994980300"
+      ]
+    },
+    {
+      "skill": "AWS",
+      "evidence_count": 4,
+      "advertiser_count": 4,
+      "confidence": "Low",
+      "ids": [
+        "5998542738",
+        "5998244781",
+        "5993506862",
+        "5968048806"
+      ]
+    },
+    {
+      "skill": "ETL",
+      "evidence_count": 4,
+      "advertiser_count": 4,
+      "confidence": "Low",
+      "ids": [
+        "5998542738",
+        "5993506862",
+        "5969519447",
+        "5994980300"
+      ]
+    }
+  ],
+  "outlook": "Competitive",
+  "outlook_confidence": "Medium",
+  "reason": "18 named advertisers across 19 ads, with 8 new in the past week. Plan for competing offers.",
+  "salary_band": "Confirm the budget with the hiring manager. A proposed band requires at least four comparable ads.",
+  "compensation": {
+    "currency": "USD",
+    "total": 19,
+    "disclosed": 0,
+    "disclosure_share": 0.0,
+    "comparable": 0,
+    "q1": null,
+    "median": null,
+    "q3": null,
+    "exclusions": {
+      "predicted pay": 19
+    }
+  },
+  "evidence": [
+    {
+      "id": "5996234373",
+      "title": "Lead Data Engineer",
+      "employer": "Elastic",
+      "created": "2026-12-09T11:11:26Z",
+      "link": "https://www.adzuna.com/land/ad/5996234373?se=ZNVnCT338RG8h5PdjmeZVQ&utm_medium=api&v=FBB3E51E80F12961176ED9D1B684D6E0C6B6CA0D",
+      "skills": [],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "predicted pay"
+      }
+    },
+    {
+      "id": "6001531566",
+      "title": "Data Engineer",
+      "employer": "IT FACE Inc.",
+      "created": "2026-12-12T13:44:52Z",
+      "link": "https://www.adzuna.com/land/ad/6001531566?se=ZNVnCT338RG8h5PdjmeZVQ&utm_medium=api&v=E7C90E9C383B36945B8F40B71550823BBC90379A",
+      "skills": [
+        "azure data factory",
+        "azure sql data warehouse",
+        "mysql",
+        "t-sql"
+      ],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "predicted pay"
+      }
+    },
+    {
+      "id": "5973119616",
+      "title": "Data Engineer",
+      "employer": "INSPYR Solutions",
+      "created": "2026-11-20T12:14:09Z",
+      "link": "https://www.adzuna.com/land/ad/5973119616?se=ZNVnCT338RG8h5PdjmeZVQ&utm_medium=api&v=9324D41C50EF537EFAD9CC3FDB48C593078BE07E",
+      "skills": [],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "predicted pay"
+      }
+    },
+    {
+      "id": "5989977491",
+      "title": "Data Engineer",
+      "employer": "Peritus Inc.",
+      "created": "2026-12-04T15:17:53Z",
+      "link": "https://www.adzuna.com/land/ad/5989977491?se=ZNVnCT338RG8h5PdjmeZVQ&utm_medium=api&v=03AA541917C32C3619D3E61582EE725975ECF6AF",
+      "skills": [
+        "Python",
+        "Spark",
+        "oracle"
+      ],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "predicted pay"
+      }
+    },
+    {
+      "id": "5976477858",
+      "title": "Data Engineer",
+      "employer": "Photon",
+      "created": "2026-11-23T16:18:11Z",
+      "link": "https://www.adzuna.com/land/ad/5976477858?se=ZNVnCT338RG8h5PdjmeZVQ&utm_medium=api&v=67452FD5850AF2CA7562256D0C755EE7C920C4EE",
+      "skills": [],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "predicted pay"
+      }
+    },
+    {
+      "id": "5998542738",
+      "title": "Data Engineer",
+      "employer": "Apex Systems",
+      "created": "2026-12-10T17:37:07Z",
+      "link": "https://www.adzuna.com/land/ad/5998542738?se=ZNVnCT338RG8h5PdjmeZVQ&utm_medium=api&v=3BA7315D1662E1BDA2ED775265DB52C7AC2AE8FC",
+      "skills": [
+        "AWS",
+        "ETL",
+        "change management",
+        "deployments"
+      ],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "predicted pay"
+      }
+    },
+    {
+      "id": "5989980217",
+      "title": "Data Engineer",
+      "employer": "eRay Technologies LLC",
+      "created": "2026-12-04T15:18:53Z",
+      "link": "https://www.adzuna.com/land/ad/5989980217?se=ZNVnCT338RG8h5PdjmeZVQ&utm_medium=api&v=F26ACED8B9D3036C7A0C9E70F405C541D8AFB520",
+      "skills": [
+        "PySpark",
+        "Python",
+        "SQL",
+        "Spark",
+        "hadoop",
+        "scala"
+      ],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "predicted pay"
+      }
+    },
+    {
+      "id": "5998007155",
+      "title": "Data Engineer MS Fabric",
+      "employer": "Flowserve",
+      "created": "2026-12-10T10:52:20Z",
+      "link": "https://www.adzuna.com/land/ad/5998007155?se=ZNVnCT338RG8h5PdjmeZVQ&utm_medium=api&v=4D8E58675D1647562327103219DA4BA30F2D523A",
+      "skills": [
+        "Azure",
+        "PySpark",
+        "Spark",
+        "azure data factory",
+        "microsoft fabric"
+      ],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "predicted pay"
+      }
+    },
+    {
+      "id": "5969014204",
+      "title": "Data Engineer - MarTech",
+      "employer": "Eliassen Group",
+      "created": "2026-11-17T08:11:31Z",
+      "link": "https://www.adzuna.com/land/ad/5969014204?se=ZNVnCT338RG8h5PdjmeZVQ&utm_medium=api&v=B28DF3693C40613D3255F4164325C931B454678A",
+      "skills": [
+        "audience targeting",
+        "batch",
+        "data pipelines",
+        "measurement",
+        "personalization",
+        "real-time"
+      ],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "predicted pay"
+      }
+    },
+    {
+      "id": "5998244781",
+      "title": "Senior Data Engineer",
+      "employer": "Enfoweb",
+      "created": "2026-12-10T13:36:28Z",
+      "link": "https://www.adzuna.com/land/ad/5998244781?se=ZNVnCT338RG8h5PdjmeZVQ&utm_medium=api&v=9F85ACC558DC4E0163F21297D633B294AD3BF44A",
+      "skills": [
+        "AWS",
+        "Databricks",
+        "data architect"
+      ],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "predicted pay"
+      }
+    },
+    {
+      "id": "5998063471",
+      "title": "Data Engineer with Snowflake",
+      "employer": "VGAI Solutions Inc",
+      "created": "2026-12-10T11:39:49Z",
+      "link": "https://www.adzuna.com/land/ad/5998063471?se=ZNVnCT338RG8h5PdjmeZVQ&utm_medium=api&v=7FB9F52AA73C1C24C0B475ABDB8B0EACA8809090",
+      "skills": [
+        "Azure",
+        "Databricks",
+        "snowflake"
+      ],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "predicted pay"
+      }
+    },
+    {
+      "id": "5989975380",
+      "title": "Databricks Data Engineer",
+      "employer": "Talent Groups",
+      "created": "2026-12-04T15:16:58Z",
+      "link": "https://www.adzuna.com/land/ad/5989975380?se=ZNVnCT338RG8h5PdjmeZVQ&utm_medium=api&v=7DFA97D5064017A2AD0299E96F2AA4F1E71838AC",
+      "skills": [
+        "Databricks",
+        "ai-focused",
+        "data foundations"
+      ],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "predicted pay"
+      }
+    },
+    {
+      "id": "5993506862",
+      "title": "Senior Data Engineer",
+      "employer": "Zapcom Group",
+      "created": "2026-12-07T11:28:35Z",
+      "link": "https://www.adzuna.com/land/ad/5993506862?se=ZNVnCT338RG8h5PdjmeZVQ&utm_medium=api&v=9D86EFFC1DA03B9576D0EEEADD0E2E971D7CC936",
+      "skills": [
+        "AWS",
+        "ETL",
+        "PySpark",
+        "Python",
+        "SQL",
+        "data migration"
+      ],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "predicted pay"
+      }
+    },
+    {
+      "id": "5976478599",
+      "title": "Sr Data Engineer",
+      "employer": "Photon",
+      "created": "2026-11-23T16:21:02Z",
+      "link": "https://www.adzuna.com/land/ad/5976478599?se=ZNVnCT338RG8h5PdjmeZVQ&utm_medium=api&v=CF0C184E14A79AF9EE884416A2CCE9503F75A12E",
+      "skills": [
+        "cloud technologies",
+        "data integration frameworks",
+        "data warehouses",
+        "event-driven architectures",
+        "scalable data solutions"
+      ],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "predicted pay"
+      }
+    },
+    {
+      "id": "5969519447",
+      "title": "AWS DATA ENGINEER",
+      "employer": "Digipulse Technologies, Inc",
+      "created": "2026-11-17T20:03:32Z",
+      "link": "https://www.adzuna.com/land/ad/5969519447?se=ZNVnCT338RG8h5PdjmeZVQ&utm_medium=api&v=B35C314D7C8D6991801570DC4AFC23ABB3FA7E9C",
+      "skills": [
+        "ETL",
+        "Python",
+        "SQL",
+        "informatica",
+        "jenkins",
+        "stored procedure"
+      ],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "predicted pay"
+      }
+    },
+    {
+      "id": "5968048806",
+      "title": "Data Engineer Mid",
+      "employer": "ResolveTech Solutions Inc.",
+      "created": "2026-11-16T14:00:29Z",
+      "link": "https://www.adzuna.com/land/ad/5968048806?se=ZNVnCT338RG8h5PdjmeZVQ&utm_medium=api&v=6AB42EB14C4FD2896C93643FCF9823BA0A3C55C3",
+      "skills": [
+        "AWS",
+        "Azure",
+        "PySpark",
+        "Python",
+        "SQL",
+        "Spark"
+      ],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "predicted pay"
+      }
+    },
+    {
+      "id": "5976478519",
+      "title": "Azure Data Engineer",
+      "employer": "TekLeaders, Inc",
+      "created": "2026-11-23T16:20:56Z",
+      "link": "https://www.adzuna.com/land/ad/5976478519?se=ZNVnCT338RG8h5PdjmeZVQ&utm_medium=api&v=D9973E6605916E403C245388A99E2EE16BE04FC6",
+      "skills": [
+        "Spark",
+        "databricks asset bundles",
+        "mongodb",
+        "partitioning/z-ordering/liquid clustering",
+        "photon/serverless compute",
+        "terraform"
+      ],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "predicted pay"
+      }
+    },
+    {
+      "id": "5989977694",
+      "title": "Data Engineer - Pyspark",
+      "employer": "LTM",
+      "created": "2026-12-04T15:17:56Z",
+      "link": "https://www.adzuna.com/land/ad/5989977694?se=ZNVnCT338RG8h5PdjmeZVQ&utm_medium=api&v=74E2710B7779E9F4CC31AB8CCAD214FB9B0CCD5A",
+      "skills": [],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "predicted pay"
+      }
+    },
+    {
+      "id": "5994980300",
+      "title": "Data Engineer with Palantir",
+      "employer": "InfoVision, Inc.",
+      "created": "2026-12-08T15:35:10Z",
+      "link": "https://www.adzuna.com/land/ad/5994980300?se=ZNVnCT338RG8h5PdjmeZVQ&utm_medium=api&v=E93D80AE1E3DF23D5650327E902B284BA8649CA6",
+      "skills": [
+        "ETL",
+        "Python",
+        "SQL",
+        "hadoop",
+        "kafka",
+        "palantir foundry"
+      ],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "predicted pay"
+      }
+    }
+  ],
+  "notes": [
+    "Request: Engineer, Texas",
+    "Which role or specialty do you need? Which city and country should I search?",
+    "Answer: Data Engineer, Dallas, Texas",
+    "Adzuna through 2026-12-13, 30 days, target 10 distinct matches.",
+    "Planned titles: Data Engineer / Data Architect / ETL Engineer",
+    "Data Engineer within 5 km: 20 rows, 20 new IDs, 0 unusable rows.",
+    "Top advertisers: Photon (2), Elastic (1), IT FACE Inc. (1)",
+    "Each skill counts once per ad. High requires 10 ads and 5 advertisers, Medium 5 and 3. Smaller or concentrated samples are Low.",
+    "Disclosure counts visible pay signals on ads with non-predicted fields. Comparable pay also needs matching amounts and a clear period. Annual equivalents use 12 months or 52 weeks. Hourly pay and FX conversion are excluded.",
+    "Outlook uses recent competition as a proxy. At least 10 ads and 70% named advertisers are needed for a directional comparison. Eight or more advertisers with half the ads new this week suggests pressure. Three or fewer with at most 20% new suggests less. These are uncalibrated rules. Candidate supply is unknown."
+  ],
+  "plan": {
+    "titles": [
+      "Data Engineer",
+      "Data Architect",
+      "ETL Engineer"
+    ],
+    "place": "Dallas, TX",
+    "days": 30,
+    "target": 10,
+    "as_of": "2026-12-13"
+  },
+  "searches": [
+    {
+      "title": "Data Engineer",
+      "radius": 5,
+      "rows": 20,
+      "new_ids": 20,
+      "excluded": 0
+    }
+  ],
+  "recent_count": 8,
+  "advertisers": {
+    "Elastic": 1,
+    "IT FACE Inc.": 1,
+    "INSPYR Solutions": 1,
+    "Peritus Inc.": 1,
+    "Photon": 2,
+    "Apex Systems": 1,
+    "eRay Technologies LLC": 1,
+    "Flowserve": 1,
+    "Eliassen Group": 1,
+    "Enfoweb": 1,
+    "VGAI Solutions Inc": 1,
+    "Talent Groups": 1,
+    "Zapcom Group": 1,
+    "Digipulse Technologies, Inc": 1,
+    "ResolveTech Solutions Inc.": 1,
+    "TekLeaders, Inc": 1,
+    "LTM": 1,
+    "InfoVision, Inc.": 1
+  },
+  "recommendation": "Use Data Engineer as the headline. Lead with Python, Spark, SQL where relevant."
+}

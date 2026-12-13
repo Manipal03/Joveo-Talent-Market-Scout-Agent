@@ -1,0 +1,459 @@
+{
+  "status": "complete",
+  "recommended_title": "Data Analyst",
+  "market": "Bangalore, IN",
+  "summary": "Of 20 distinct ads reviewed, 20 matched the request and 9 of those appeared in the past week. SQL appeared in 3 matching ads. Annual pay evidence is too limited to recommend a band.",
+  "insights": [
+    {
+      "skill": "SQL",
+      "evidence_count": 3,
+      "advertiser_count": 2,
+      "confidence": "Low",
+      "ids": [
+        "5983734064",
+        "6000805227",
+        "5996767200"
+      ]
+    },
+    {
+      "skill": "Power BI",
+      "evidence_count": 2,
+      "advertiser_count": 1,
+      "confidence": "Low",
+      "ids": [
+        "5983734064",
+        "5996767200"
+      ]
+    },
+    {
+      "skill": "AI",
+      "evidence_count": 2,
+      "advertiser_count": 2,
+      "confidence": "Low",
+      "ids": [
+        "5987239980",
+        "5988869393"
+      ]
+    },
+    {
+      "skill": "business intelligence",
+      "evidence_count": 2,
+      "advertiser_count": 2,
+      "confidence": "Low",
+      "ids": [
+        "6002220974",
+        "5988869393"
+      ]
+    },
+    {
+      "skill": "customer portals",
+      "evidence_count": 1,
+      "advertiser_count": 1,
+      "confidence": "Low",
+      "ids": [
+        "5969568911"
+      ]
+    }
+  ],
+  "outlook": "Competitive",
+  "outlook_confidence": "Medium",
+  "reason": "17 named advertisers across 20 ads, with 9 new in the past week. Plan for competing offers.",
+  "salary_band": "Confirm the budget with the hiring manager. A proposed band requires at least four comparable ads.",
+  "compensation": {
+    "currency": "INR",
+    "total": 20,
+    "disclosed": 0,
+    "disclosure_share": 0.0,
+    "comparable": 0,
+    "q1": null,
+    "median": null,
+    "q3": null,
+    "exclusions": {
+      "missing or invalid pay fields": 18,
+      "pay fields unconfirmed in snippet": 2
+    }
+  },
+  "evidence": [
+    {
+      "id": "5969568911",
+      "title": "Data Analyst",
+      "employer": "Eurofins GSC IT DC",
+      "created": "2026-11-18T06:48:50Z",
+      "link": "https://www.adzuna.in/details/5969568911?utm_medium=api",
+      "skills": [
+        "customer portals",
+        "e-commerce solutions",
+        "erp",
+        "lims"
+      ],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "missing or invalid pay fields"
+      }
+    },
+    {
+      "id": "5983734064",
+      "title": "Data Analyst",
+      "employer": "Smiths Detection",
+      "created": "2026-12-01T07:05:49Z",
+      "link": "https://www.adzuna.in/details/5983734064?utm_medium=api",
+      "skills": [
+        "Power BI",
+        "SQL",
+        "data refresh",
+        "dax",
+        "power query"
+      ],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "missing or invalid pay fields"
+      }
+    },
+    {
+      "id": "5989783492",
+      "title": "Data Analyst",
+      "employer": "India’s first online school",
+      "created": "2026-12-04T22:07:50Z",
+      "link": "https://www.adzuna.in/details/5989783492?utm_medium=api",
+      "skills": [],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "missing or invalid pay fields"
+      }
+    },
+    {
+      "id": "5987239980",
+      "title": "Data Analyst",
+      "employer": "ascendion",
+      "created": "2026-12-03T09:43:44Z",
+      "link": "https://www.adzuna.in/details/5987239980?utm_medium=api",
+      "skills": [
+        "AI",
+        "experience design",
+        "software product engineering",
+        "workforce transformation"
+      ],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "missing or invalid pay fields"
+      }
+    },
+    {
+      "id": "5972370915",
+      "title": "Data Analyst",
+      "employer": "Gururo",
+      "created": "2026-11-20T09:33:51Z",
+      "link": "https://www.adzuna.in/details/5972370915?utm_medium=api",
+      "skills": [
+        "relational databases"
+      ],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "missing or invalid pay fields"
+      }
+    },
+    {
+      "id": "5982300432",
+      "title": "Data Analyst",
+      "employer": "IBM",
+      "created": "2026-11-29T09:41:51Z",
+      "link": "https://www.adzuna.in/details/5982300432?utm_medium=api",
+      "skills": [
+        "data preparation",
+        "retail media"
+      ],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "missing or invalid pay fields"
+      }
+    },
+    {
+      "id": "5964774530",
+      "title": "Data Analyst",
+      "employer": "Fam",
+      "created": "2026-11-13T22:20:16Z",
+      "link": "https://www.adzuna.in/details/5964774530?utm_medium=api",
+      "skills": [
+        "fintech",
+        "payments",
+        "upi"
+      ],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "missing or invalid pay fields"
+      }
+    },
+    {
+      "id": "6000805227",
+      "title": "Data Analyst",
+      "employer": "Kyndryl",
+      "created": "2026-12-12T12:46:17Z",
+      "link": "https://www.adzuna.in/details/6000805227?utm_medium=api",
+      "skills": [
+        "Python",
+        "SQL",
+        "credit risk",
+        "pl/sql",
+        "risk analytics",
+        "sas"
+      ],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "missing or invalid pay fields"
+      }
+    },
+    {
+      "id": "6002220974",
+      "title": "Data Analyst",
+      "employer": "Target",
+      "created": "2026-12-13T12:48:43Z",
+      "link": "https://www.adzuna.in/details/6002220974?utm_medium=api",
+      "skills": [
+        "advanced analytics",
+        "business intelligence"
+      ],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "missing or invalid pay fields"
+      }
+    },
+    {
+      "id": "6001461608",
+      "title": "Data Analyst",
+      "employer": "Cisco",
+      "created": "2026-12-12T22:34:04Z",
+      "link": "https://www.adzuna.in/details/6001461608?utm_medium=api",
+      "skills": [],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "missing or invalid pay fields"
+      }
+    },
+    {
+      "id": "6002218969",
+      "title": "Data Analyst",
+      "employer": "Cisco",
+      "created": "2026-12-13T12:45:28Z",
+      "link": "https://www.adzuna.in/details/6002218969?utm_medium=api",
+      "skills": [],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "missing or invalid pay fields"
+      }
+    },
+    {
+      "id": "5972408749",
+      "title": "Data Analyst",
+      "employer": "Aditi Tech Consulting Private Limited",
+      "created": "2026-11-20T09:41:04Z",
+      "link": "https://www.adzuna.in/details/5972408749?utm_medium=api",
+      "skills": [
+        "Databricks",
+        "data discovery",
+        "data quality",
+        "data validation",
+        "sap"
+      ],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "missing or invalid pay fields"
+      }
+    },
+    {
+      "id": "5979238099",
+      "title": "Data Analyst",
+      "employer": "Zimmer Biomet",
+      "created": "2026-11-26T12:42:37Z",
+      "link": "https://www.adzuna.in/details/5979238099?utm_medium=api",
+      "skills": [],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "missing or invalid pay fields"
+      }
+    },
+    {
+      "id": "5995666089",
+      "title": "Data Analyst",
+      "employer": "Danaher Corporation",
+      "created": "2026-12-09T12:44:10Z",
+      "link": "https://www.adzuna.in/details/5995666089?utm_medium=api",
+      "skills": [],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "missing or invalid pay fields"
+      }
+    },
+    {
+      "id": "6000804540",
+      "title": "Data Analyst",
+      "employer": "Insight Global",
+      "created": "2026-12-12T12:46:12Z",
+      "link": "https://www.adzuna.in/details/6000804540?utm_medium=api",
+      "skills": [],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "missing or invalid pay fields"
+      }
+    },
+    {
+      "id": "5996767200",
+      "title": "Senior Data Analyst",
+      "employer": "Smiths Detection",
+      "created": "2026-12-10T07:20:23Z",
+      "link": "https://www.adzuna.in/details/5996767200?utm_medium=api",
+      "skills": [
+        "Power BI",
+        "SQL",
+        "analytics",
+        "data engineering",
+        "data modeling"
+      ],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "missing or invalid pay fields"
+      }
+    },
+    {
+      "id": "5987233012",
+      "title": "Sr. Data Analyst",
+      "employer": "Time Hack Consulting",
+      "created": "2026-12-03T09:40:21Z",
+      "link": "https://www.adzuna.in/details/5987233012?utm_medium=api",
+      "skills": [
+        "ead",
+        "expected credit loss (ecl)",
+        "lgd",
+        "pd",
+        "portfolio health",
+        "provisioning numbers"
+      ],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "pay fields unconfirmed in snippet"
+      }
+    },
+    {
+      "id": "5988869393",
+      "title": "Senior Data Analyst",
+      "employer": "Eurofins GSC IT DC",
+      "created": "2026-12-04T07:24:41Z",
+      "link": "https://www.adzuna.in/details/5988869393?utm_medium=api",
+      "skills": [
+        "AI",
+        "actionable business insights",
+        "business intelligence",
+        "data analytics",
+        "data-driven solutions",
+        "intelligent automation"
+      ],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "missing or invalid pay fields"
+      }
+    },
+    {
+      "id": "5996252513",
+      "title": "Data Analyst II",
+      "employer": "MiQ",
+      "created": "2026-12-09T22:13:58Z",
+      "link": "https://www.adzuna.in/details/5996252513?utm_medium=api",
+      "skills": [
+        "data science projects",
+        "programmatic media",
+        "promo"
+      ],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "missing or invalid pay fields"
+      }
+    },
+    {
+      "id": "5997996462",
+      "title": "Senior Data Analyst",
+      "employer": "Scripbox",
+      "created": "2026-12-10T20:50:04Z",
+      "link": "https://www.adzuna.in/details/5997996462?utm_medium=api",
+      "skills": [
+        "actionable insights",
+        "dashboards",
+        "data pipelines",
+        "data-driven decision-making"
+      ],
+      "pay": {
+        "disclosed": false,
+        "annual_midpoint": null,
+        "note": "pay fields unconfirmed in snippet"
+      }
+    }
+  ],
+  "notes": [
+    "Request: Data Analyst, Bangalore",
+    "Adzuna through 2026-12-13, 30 days, target 10 distinct matches.",
+    "Planned titles: Data Analyst / Business Analyst / Data Specialist",
+    "Data Analyst within 5 km: 20 rows, 20 new IDs, 0 unusable rows.",
+    "Top advertisers: Eurofins GSC IT DC (2), Smiths Detection (2), Cisco (2)",
+    "Each skill counts once per ad. High requires 10 ads and 5 advertisers, Medium 5 and 3. Smaller or concentrated samples are Low.",
+    "Disclosure counts visible pay signals on ads with non-predicted fields. Comparable pay also needs matching amounts and a clear period. Annual equivalents use 12 months or 52 weeks. Hourly pay and FX conversion are excluded.",
+    "Outlook uses recent competition as a proxy. At least 10 ads and 70% named advertisers are needed for a directional comparison. Eight or more advertisers with half the ads new this week suggests pressure. Three or fewer with at most 20% new suggests less. These are uncalibrated rules. Candidate supply is unknown."
+  ],
+  "plan": {
+    "titles": [
+      "Data Analyst",
+      "Business Analyst",
+      "Data Specialist"
+    ],
+    "place": "Bangalore",
+    "days": 30,
+    "target": 10,
+    "as_of": "2026-12-13"
+  },
+  "searches": [
+    {
+      "title": "Data Analyst",
+      "radius": 5,
+      "rows": 20,
+      "new_ids": 20,
+      "excluded": 0
+    }
+  ],
+  "recent_count": 9,
+  "advertisers": {
+    "Eurofins GSC IT DC": 2,
+    "Smiths Detection": 2,
+    "India’s first online school": 1,
+    "ascendion": 1,
+    "Gururo": 1,
+    "IBM": 1,
+    "Fam": 1,
+    "Kyndryl": 1,
+    "Target": 1,
+    "Cisco": 2,
+    "Aditi Tech Consulting Private Limited": 1,
+    "Zimmer Biomet": 1,
+    "Danaher Corporation": 1,
+    "Insight Global": 1,
+    "Time Hack Consulting": 1,
+    "MiQ": 1,
+    "Scripbox": 1
+  },
+  "recommendation": "Use Data Analyst as the headline. Lead with SQL, Power BI, AI where relevant. Confirm these priorities with the hiring manager given the limited evidence."
+}
