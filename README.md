@@ -14,11 +14,7 @@
 
 ## Architecture & Workflow
 
-**[Open the editable architecture in Excalidraw](https://excalidraw.com/#url=https%3A%2F%2Fraw.githubusercontent.com%2FManipal03%2FJoveo-Talent-Market-Scout-Agent%2Fmain%2Fdocs%2Fscout-architecture.excalidraw)**
-
-Scout pauses when the role or city is unclear and resumes on the same thread. After plan approval, it checks distinct ads against the target and can widen the search from 5 km to 15 km, then 30 km.
-
-[Download the Excalidraw file](https://github.com/Manipal03/Joveo-Talent-Market-Scout-Agent/raw/refs/heads/main/docs/scout-architecture.excalidraw) and drag it into [Excalidraw](https://excalidraw.com/) to edit a local copy. [Read the design notes](WRITEUP.md).
+![Scout architecture showing clarification, search, parallel analysis and the final market brief](docs/scout-architecture.svg)
 
 ## Key Features
 
