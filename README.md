@@ -1,4 +1,4 @@
-# 🤖 Talent Market Scout Agent
+# Talent Market Scout Agent
 
 > **Scout turns a hiring request into a campaign brief with recommended skills, advertised pay and a hiring outlook you can trace back to individual job ads.**
 
@@ -12,7 +12,7 @@
 
 ---
 
-## 🧠 Architecture & Workflow
+## Architecture & Workflow
 
 ```mermaid
 flowchart TB
@@ -57,7 +57,7 @@ flowchart TB
 
 [Excalidraw diagram](docs/scout-architecture.svg) · [Editable source](docs/scout-architecture.excalidraw) · [Design decisions and failure modes](WRITEUP.md)
 
-## ✨ Key Features
+## Key Features
 
 - **Human review.** LangGraph pauses with `interrupt()` and resumes with `Command(resume=...)` on the same thread. The dashboard lets you edit the plan before fetching ads.
 - **Adaptive search.** Scout starts at 5 km and expands to 15 km, then 30 km, only if it needs more matches.
@@ -75,7 +75,7 @@ flowchart TB
 | State | SQLite checkpoints, opt-in LangGraph Store preferences locally, encrypted checkpoints on Vercel |
 | Output | Pydantic, JSON, Markdown and a vanilla JavaScript dashboard |
 
-## 🚀 Quickstart
+## Quickstart
 
 ### 1. Clone and install
 
@@ -126,7 +126,7 @@ In another terminal at the project root, use a fresh thread ID for each new requ
 
 Find `brief.json` and `brief.md` in `.local/<thread>/`. See the [developer guide](docs/guide.md) for plan edits, retries, memory and [Vercel deployment](docs/guide.md#deploy-from-github-on-vercel).
 
-## 🧰 Agent Tool
+## Agent Tool
 
 | Tool | Input | Action | Approval |
 | --- | --- | --- | --- |
@@ -134,7 +134,7 @@ Find `brief.json` and `brief.md` in `.local/<thread>/`. See the [developer guide
 
 The model chooses a title from the plan. Python controls geography, pagination, API credentials and retry limits.
 
-## 📂 Project Structure
+## Project Structure
 
 ```text
 ├── scout.py           Graph, tool, checkpoints and CLI
@@ -150,7 +150,7 @@ The model chooses a title from the plan. Python controls geography, pagination, 
 └── WRITEUP.md         Architecture and tradeoffs
 ```
 
-## 📊 Evaluation
+## Evaluation
 
 | Recorded search | Reviewed | Matched | Evidence |
 | --- | ---: | ---: | --- |
@@ -165,11 +165,11 @@ Both samples had too little comparable pay evidence to recommend a salary band. 
 .\.venv\Scripts\python.exe -m unittest -v test_scout test_hosted
 ```
 
-## 🔎 Known Limitations
+## Known Limitations
 
 Ads can expire, excerpts can omit skills and agencies may represent several employers. The hiring outlook reflects observed advertising activity. Candidate supply, total vacancies and time to hire remain unknown. The hosted version caps the target at 20 matches per run.
 
-## 🗺️ Roadmap
+## Roadmap
 
 - [x] Clarification, plan review and bounded search expansion
 - [x] Parallel analysis, model fallback and evidence downloads
