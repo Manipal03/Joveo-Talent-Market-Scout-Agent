@@ -2,6 +2,7 @@
 from contextlib import closing
 from http.server import BaseHTTPRequestHandler
 import hmac
+import traceback
 import base64
 from threading import Lock
 from time import monotonic
@@ -186,6 +187,11 @@ class handler(BaseHTTPRequestHandler):
             message = "Model provider quota reached. Retry in a minute." if status == 429 else "Model provider unavailable. Retry this step."
             return self.reply({"message":message},503)
         except Exception as exc:
-            print("Hosted step failed", type(exc).__name__)
-            return self.reply({"message":"The search service is busy. Retry this step in a moment."},503)
+            # Report a support reference without request text, URLs, credentials or stack paths.
+            frames = traceback.extract_tb(exc.__traceback__)
+            refs = [str(f.lineno) for f in frames if f.filename.endswith(("scout.py","step.py"))]
+            kind = type(exc).__name__
+            ref = "-".join([kind, *refs[-3:]])
+            print("Hosted step failed", ref)
+            return self.reply({"message":"Search interrupted. Retry this step. Reference " + ref},503)
         self.reply(result)

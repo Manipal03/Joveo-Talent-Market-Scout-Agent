@@ -2,6 +2,7 @@
 
 // Vercel has no shared local server. Each response includes the next encrypted checkpoint.
 window.scoutHosted = (() => {
+  // Keep each thread isolated in the current tab.
   const key = id => "scout-step-" + id;
   const cached = id => JSON.parse(sessionStorage.getItem(key(id)) || "null");
   const defaults = () => JSON.parse(localStorage.getItem("scout-defaults") || "{}");
