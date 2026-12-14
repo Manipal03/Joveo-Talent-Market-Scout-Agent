@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="284" viewBox="0 0 1080 284" role="img" aria-labelledby="title">
+<title id="title">Scout | Talent Market Scout Agent - Open the live demo</title>
+<defs>
+<linearGradient id="bg"><stop stop-color="#072e2b"/><stop offset="1" stop-color="#0b574a"/></linearGradient>
+<linearGradient id="wave"><stop stop-color="#6ce1b5" stop-opacity="0"/><stop offset="1" stop-color="#a4f9da" stop-opacity=".78"/></linearGradient>
+<clipPath id="bounds"><rect width="1080" height="284" rx="22"/></clipPath>
+</defs>
+<g clip-path="url(#bounds)">
+<rect width="1080" height="284" fill="url(#bg)"/>
+<g fill="none" stroke="url(#wave)" stroke-width="1.6"><path d="M475 285 C730 380 730 20 1110 30"/><path d="M475 288 C730 372 730 27 1110 35"/><path d="M475 291 C730 364 730 34 1110 40"/><path d="M475 294 C730 356 730 41 1110 45"/><path d="M475 297 C730 348 730 48 1110 50"/><path d="M475 300 C730 340 730 55 1110 55"/><path d="M475 303 C730 332 730 62 1110 60"/><path d="M475 306 C730 324 730 69 1110 65"/><path d="M475 309 C730 316 730 76 1110 70"/><path d="M475 312 C730 308 730 83 1110 75"/><path d="M475 315 C730 300 730 90 1110 80"/><path d="M475 318 C730 292 730 97 1110 85"/><path d="M475 321 C730 284 730 104 1110 90"/><path d="M475 324 C730 276 730 111 1110 95"/><path d="M475 327 C730 268 730 118 1110 100"/><path d="M475 330 C730 260 730 125 1110 105"/><path d="M475 333 C730 252 730 132 1110 110"/><path d="M475 336 C730 244 730 139 1110 115"/><path d="M475 339 C730 236 730 146 1110 120"/><path d="M475 342 C730 228 730 153 1110 125"/><path d="M475 345 C730 220 730 160 1110 130"/><path d="M475 348 C730 212 730 167 1110 135"/><path d="M475 351 C730 204 730 174 1110 140"/><path d="M475 354 C730 196 730 181 1110 145"/><path d="M475 357 C730 188 730 188 1110 150"/><path d="M475 360 C730 180 730 195 1110 155"/><path d="M475 363 C730 172 730 202 1110 160"/></g>
+<g transform="translate(67 49)" fill="none" stroke="#8cf2c8" stroke-width="3.4">
+<circle r="17"/><circle r="10"/><circle r="2.5" fill="#8cf2c8"/><path d="M2 -2 L18 -18" stroke-linecap="round"/>
+</g>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="100" y="56" fill="#a0efd1" font-weight="bold" font-size="19" letter-spacing="2.5">JOVEO  /  AI ENABLEMENT FELLOWSHIP</text>
+<text x="46" y="125" fill="white" font-weight="bold" font-size="61" letter-spacing="-2">Talent Market Scout</text>
+<text x="49" y="167" fill="#d5eee5" font-size="25">Explore skills, advertised pay and hiring competition.</text>
+<rect x="48" y="199" width="246" height="56" rx="13" fill="#a3f2cf"/>
+<text x="70" y="235" fill="#063c33" font-size="23" font-weight="bold">Open live demo</text>
+<path d="M251 234 L266 219 M252 219 H266 V233" fill="none" stroke="#063c33" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g></g></svg>
