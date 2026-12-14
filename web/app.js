@@ -49,7 +49,6 @@ $("#new").onclick = () => {
     '<button type="button">Engineer, Texas</button></div>'+
     '<p class="muted">Add seniority, work mode or currency if they matter. You can edit the plan before Scout searches.</p>'+
     '<div class="actions"><button class="primary">Create search plan</button></div></form>');
-  if (hosted) hosted.promptCode($("#new-request"));
   $("#request").focus();
   dialog.querySelectorAll(".examples button").forEach(button => button.onclick = () => {
     $("#request").value = button.textContent;
@@ -73,7 +72,7 @@ async function submit(payload, form) {
   try {
     let data;
     if (hosted) {
-      data = await hosted.send(payload,form);
+      data = await hosted.send(payload);
     } else {
       const response = await fetch("/run", {method:"POST", headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
       data = await response.json();
@@ -169,7 +168,6 @@ function progress(state) {
     '<p class="eyebrow">'+(!interactive && state.stage === "intake"?'<span class="live"></span>':'')+label+
     '</p><h1>'+headings[state.stage]+'</h1><p class="muted">'+escapeText(stored[id])+'</p>'+
     (interactive ? '<form>'+body+'</form>' : body)+'</section>';
-  if (interactive && hosted) hosted.promptCode(main.querySelector("form"));
   if (state.stage === "review") {
     if (hosted) $("#target").max = 20;
     const showBudget = () => {

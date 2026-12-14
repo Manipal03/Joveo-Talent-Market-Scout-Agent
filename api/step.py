@@ -2,6 +2,9 @@
 from contextlib import closing
 from http.server import BaseHTTPRequestHandler
 import hmac
+import base64
+from threading import Lock
+from time import monotonic
 import json
 import os
 import re
@@ -22,6 +25,37 @@ LIMIT = 20
 NAMES = ("ADZUNA_APP_ID", "ADZUNA_APP_KEY", "GROQ_API_KEY", "GEMINI_API_KEY", "GEMINI_MODEL")
 if os.environ.get("VERCEL") or os.environ.get("SCOUT_CHECKPOINT_KEY"):
     scout.ENV = {k: os.environ[k].strip() for k in NAMES if os.environ.get(k)}
+
+
+# Best-effort quota protection per warm worker. Never log or store client IPs.
+_windows = {}
+_lock = Lock()
+
+
+def allow(ip, fresh):
+    now = int(monotonic() // 60)
+    client = hash(ip)
+    with _lock:
+        if _windows.get("minute") != now:
+            _windows.clear()
+            _windows["minute"] = now
+        limits = [("steps", 180), ((client, "steps"), 40)]
+        if fresh:
+            limits.extend([("starts", 20), ((client, "starts"), 5)])
+        if any(_windows.get(k, 0) >= limit for k, limit in limits):
+            return False
+        for k, _ in limits:
+            _windows[k] = _windows.get(k, 0) + 1
+        return True
+
+
+def checkpoint_cipher():
+    dedicated = os.environ.get("SCOUT_CHECKPOINT_KEY", "").strip()
+    if dedicated:
+        return Fernet(dedicated)
+    # Domain separation keeps the provider secret out of checkpoint data.
+    digest = hmac.digest(scout.ENV["ADZUNA_APP_KEY"].encode(), b"scout/checkpoint/v1", "sha256")
+    return Fernet(base64.urlsafe_b64encode(digest))
 
 
 def seal(conn, key, cipher):
@@ -121,12 +155,14 @@ class handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_POST(self):
-        code = os.environ.get("SCOUT_DEMO_CODE", "").strip()
-        secret = os.environ.get("SCOUT_CHECKPOINT_KEY", "").strip()
-        if len(code) < 12 or not secret:
-            return self.reply({"message":"Live searches are unavailable. Open a saved sample."},503)
-        if not hmac.compare_digest(code.encode(), self.headers.get("X-Scout-Code","").encode()):
-            return self.reply({"message":"Check your demo code and try again."},403)
+        if not (scout.ENV.get("ADZUNA_APP_KEY") and scout.ENV.get("ADZUNA_APP_ID")):
+            return self.reply({"message":"Live search needs Adzuna credentials in Production."},503)
+        if not (scout.ENV.get("GROQ_API_KEY") or scout.ENV.get("GEMINI_API_KEY")):
+            return self.reply({"message":"Live search needs a model provider in Production."},503)
+        try:
+            cipher = checkpoint_cipher()
+        except (ValueError, TypeError):
+            return self.reply({"message":"The server checkpoint key is invalid. Remove or replace it in Production."},503)
         try:
             size = int(self.headers.get("Content-Length", "0"))
             if not 0 < size <= MAX_BODY or self.headers.get_content_type() != "application/json":
@@ -134,7 +170,10 @@ class handler(BaseHTTPRequestHandler):
             data = json.loads(self.rfile.read(size))
             if not isinstance(data,dict):
                 raise ValueError
-            result = step(data, Fernet(secret))
+            ip = self.headers.get("x-vercel-forwarded-for") or self.headers.get("x-forwarded-for") or "local"
+            if not allow(ip.split(",")[0].strip(), "request" in data):
+                return self.reply({"message":"Too many searches. Please try again in a minute."},429)
+            result = step(data, cipher)
         except InvalidToken:
             return self.reply({"message":"The pause expired or is invalid. Start a new search."},410)
         except (ValueError, TypeError):

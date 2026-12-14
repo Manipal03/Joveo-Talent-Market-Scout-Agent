@@ -46,3 +46,19 @@ class HostedTests(TestCase):
         with self.assertRaises(ValueError):
             step({**plan,"answer":{"days":30,"target":240}},self.cipher)
         self.jobs.assert_not_called()
+
+    def test_public_search_limits(self):
+        import api.step as api
+        with patch.object(api, "_windows", {}), patch.object(api, "monotonic", return_value=42):
+            for _ in range(5):
+                self.assertTrue(api.allow("one", True))
+            self.assertFalse(api.allow("one", True))
+            self.assertTrue(api.allow("one", False))
+            self.assertTrue(api.allow("two", True))
+
+    def test_server_derived_cipher(self):
+        import api.step as api
+        with patch.dict(api.os.environ, {"SCOUT_CHECKPOINT_KEY": ""}):
+            scout.ENV["ADZUNA_APP_KEY"] = Fernet.generate_key().decode()
+            sealed = api.checkpoint_cipher().encrypt(b"test")
+            self.assertEqual(api.checkpoint_cipher().decrypt(sealed), b"test")

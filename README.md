@@ -114,22 +114,15 @@ Mark each variable **Sensitive** and scope it to **Production**. Enter values se
 | --- | --- |
 | `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` | Your two Adzuna settings |
 | `GROQ_API_KEY` and `GEMINI_API_KEY` | Configure one or both model providers |
-| `SCOUT_DEMO_CODE` | A unique random password of 16 or more ASCII letters and digits. Keep it in your password manager and share privately with authorized reviewers. |
-| `SCOUT_CHECKPOINT_KEY` | An independent Fernet key. Use the command below, then paste the clipboard into this variable. Never share it with reviewers. |
-
-After local setup, run this in PowerShell from the project root. It generates a new encryption key and copies it directly to the clipboard. Paste it once. Rotating this key invalidates pending runs.
-
-```powershell
-.\.venv\Scripts\python.exe -c "from cryptography.fernet import Fernet; import subprocess; subprocess.run(['clip.exe'],input=Fernet.generate_key(),check=True)"
-```
+| SCOUT_CHECKPOINT_KEY | Optional independent Fernet key. Without it, the server derives a separate encryption key using HMAC with the private Adzuna key. Rotating the source key expires pending runs. |
 
 ### Verify production
 
-1. Open the production domain in a private browser. Both **Saved runs** samples and their downloads should work without a login or demo code.
-2. Under **New search**, an incorrect code should be rejected. With the correct code, enter **Engineer, Texas**, answer **Data Engineer, Dallas, Texas**, review the plan and approve. Check the resulting evidence and downloads.
-3. If Vercel itself asks you to sign in, verify the domain is the production alias and inspect the project's deployment protection settings. Keep the application's live-search lock enabled.
+Open both samples and start a live search in a private window. Try **Engineer, Texas**, clarify with **Data Engineer, Dallas, Texas**, and approve the plan. Check the evidence and downloads.
 
-The hosted demo uses HTTPS requests for individual graph steps. The browser tab holds an encrypted, authenticated SQLite checkpoint between steps. Each checkpoint expires after two hours. Reloading a paused run requires the code again. Closing the tab clears the tab's run history. Opt-in numeric preferences remain in this browser. Live requests use the owner's provider quotas. The demo caps the target at 20, limits searches to three one-page attempts and uses a shared code. It is intended for a small review group. Use the local version for larger runs.
+The public endpoint uses the owner's provider quota. Each warm worker allows five new requests and 40 steps per client per minute, with overall limits of 20 starts and 180 steps per minute. These limits reset on cold starts and do not span workers. Set spending limits at each provider for account-wide control.
+
+The hosted demo uses HTTPS requests for individual graph steps. The browser tab holds an encrypted, authenticated SQLite checkpoint between steps. Each checkpoint expires after two hours. Closing the tab clears the tab's run history. Opt-in numeric preferences remain in this browser. Live requests use the owner's provider quotas. The demo caps the target at 20, and limits searches to three one-page attempts. It is intended for a small review group. Use the local version for larger runs.
 
 For offline tests of both adapters, run `.\.venv\Scripts\python.exe -m unittest -q test_scout test_hosted`.
 
