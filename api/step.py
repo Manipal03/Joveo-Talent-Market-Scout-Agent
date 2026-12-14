@@ -178,6 +178,13 @@ class handler(BaseHTTPRequestHandler):
             return self.reply({"message":"The pause expired or is invalid. Start a new search."},410)
         except (ValueError, TypeError):
             return self.reply({"message":"Check the request, titles and target, then try again."},400)
+        except scout.ScoutError as exc:
+            # ScoutError is restricted to safe, actionable messages.
+            return self.reply({"message":str(exc)},503)
+        except scout.APIError as exc:
+            status = getattr(exc, "status_code", None)
+            message = "Model provider quota reached. Retry in a minute." if status == 429 else "Model provider unavailable. Retry this step."
+            return self.reply({"message":message},503)
         except Exception as exc:
             print("Hosted step failed", type(exc).__name__)
             return self.reply({"message":"The search service is busy. Retry this step in a moment."},503)
