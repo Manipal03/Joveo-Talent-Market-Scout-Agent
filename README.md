@@ -14,48 +14,11 @@
 
 ## Architecture & Workflow
 
-```mermaid
-flowchart TB
-    subgraph plan["01  ·  Search plan"]
-        direction LR
-        A("Role and city") --> B{"Clear?"}
-        B -->|Yes| C("Plan titles<br/>and dates")
-        B -->|No| D("Pause for<br/>clarification")
-        D -->|Resume| B
-        C --> E("Review plan<br/>when enabled")
-    end
-    subgraph research["02  ·  Job evidence"]
-        direction LR
-        F("LangChain tool<br/>Search Adzuna") --> G("Filter and<br/>deduplicate")
-        G --> H("Parallel batches<br/>Extract skills")
-        H --> I{"Target<br/>met?"}
-        I -->|Widen search up to twice| F
-    end
-    subgraph report["03  ·  Market brief"]
-        direction LR
-        K("Python<br/>Pay and skill counts") --> L("Pydantic<br/>Validate evidence")
-        L --> M("Dashboard")
-        L --> N("JSON + Markdown")
-    end
-    plan -->|Ready to search| research
-    research -->|Target or limit reached| report
+**[Open the editable architecture in Excalidraw](https://excalidraw.com/#url=https%3A%2F%2Fraw.githubusercontent.com%2FManipal03%2FJoveo-Talent-Market-Scout-Agent%2Fmain%2Fdocs%2Fscout-architecture.excalidraw)**
 
-    classDef core fill:#e5f6ef,stroke:#21846c,color:#124437,stroke-width:1.5px
-    classDef human fill:#fff0cb,stroke:#b27419,color:#673d0c,stroke-width:1.5px
-    classDef decision fill:#104e46,stroke:#297c69,color:#ffffff,stroke-width:2px
-    classDef output fill:#e7efff,stroke:#5075ae,color:#1c416e,stroke-width:1.5px
-    class A,C,F,G,H,K,L core
-    class D,E human
-    class B,I decision
-    class M,N output
-    style plan fill:transparent,stroke:#829f96
-    style research fill:transparent,stroke:#829f96
-    style report fill:transparent,stroke:#829f96
-```
+Scout pauses when the role or city is unclear and resumes on the same thread. After plan approval, it checks distinct ads against the target and can widen the search from 5 km to 15 km, then 30 km.
 
-**How to read the graph.** Amber marks human input. If the search falls short, Scout expands from 5 km to 15 km and then 30 km. After the third attempt, it reports any gaps in the evidence.
-
-[Excalidraw diagram](docs/scout-architecture.svg) · [Editable source](docs/scout-architecture.excalidraw) · [Design decisions and failure modes](WRITEUP.md)
+[Download the Excalidraw file](https://github.com/Manipal03/Joveo-Talent-Market-Scout-Agent/raw/refs/heads/main/docs/scout-architecture.excalidraw) and drag it into [Excalidraw](https://excalidraw.com/) to edit a local copy. [Read the design notes](WRITEUP.md).
 
 ## Key Features
 
