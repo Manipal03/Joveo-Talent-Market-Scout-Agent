@@ -2,7 +2,7 @@
 
 Scout helps a customer success manager decide how to position a hiring campaign. It searches Adzuna, filters and deduplicates the returned ads, then produces a market brief with source links and a reason for each pay exclusion.
 
-[Run locally](#run-locally) | [Deploy on Vercel](#deploy-from-github-on-vercel) | [Architecture and failure modes](WRITEUP.md) | [Tests](#verify) | [Limitations](#how-to-interpret-the-brief)
+[Live demo](https://joveo-talent-market-scout-agent.vercel.app) | [Architecture](#agent-architecture) | [Run locally](#run-locally) | [Deploy on Vercel](#deploy-from-github-on-vercel) | [Design notes](WRITEUP.md) | [Tests](#verify) | [Limitations](#how-to-interpret-the-brief)
 
 ![Scout dashboard showing the saved Dallas Data Engineer brief, hiring outlook, matching ads and requested skills](docs/scout-dashboard.png)
 
@@ -16,6 +16,14 @@ These saved runs open on GitHub without credentials. The counts describe the ads
 | Engineer, Texas | Paused and resumed with Data Engineer, Dallas, Texas | 20 | 19 | [Markdown](samples/ambiguous/brief.md) / [JSON](samples/ambiguous/brief.json) |
 
 In Dallas, 6 of the 19 matches mentioned Python. Open the [Dallas brief](samples/ambiguous/brief.md) to follow the posting IDs to the source ads. Too few ads had comparable disclosed pay to recommend a salary band.
+
+## Agent architecture
+
+![Scout asks for missing details, reviews the plan, searches Adzuna, analyzes distinct ads and widens the search up to twice before producing one brief.](docs/scout-architecture.svg)
+
+[View full size](docs/scout-architecture.svg) | [Editable Excalidraw source](docs/scout-architecture.excalidraw) | [Architecture and failure modes](WRITEUP.md)
+
+The dashboard and CLI share the same graph. Local runs save checkpoints in SQLite on disk. On Vercel, the browser tab holds an encrypted SQLite checkpoint between requests so a different worker can resume the same thread.
 
 ## How Scout works
 
