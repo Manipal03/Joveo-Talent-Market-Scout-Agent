@@ -15,27 +15,45 @@
 ## 🧠 Architecture & Workflow
 
 ```mermaid
-flowchart TD
-    A[Hiring request] --> B{Role and city clear?}
-    B -->|No| C[Pause and ask for details]
-    C -->|Resume on the same thread| B
-    B -->|Yes| D[Plan titles, dates and radius]
-    D -->|Dashboard or CLI with review| E[Edit or approve plan]
-    D -->|Default CLI| F[Call the Adzuna jobs tool]
-    E -->|Approved| F
-    F --> G[Filter and deduplicate ads]
-    G --> H[Extract skills in parallel batches]
-    H --> I{Enough relevant ads?}
-    I -->|No, retries available| J[Widen search radius]
-    J -->|At most twice| F
-    I -->|Yes or retries exhausted| K[Calculate pay and evidence counts]
-    K --> L[Validate one Pydantic brief]
-    L --> M[Dashboard, JSON and Markdown]
-    classDef human fill:#fff0cf,stroke:#965215,color:#563309
-    classDef result fill:#def5ec,stroke:#087665,color:#123f39
-    class C,E human
-    class A,L,M result
+flowchart TB
+    subgraph plan["01  ·  Search plan"]
+        direction LR
+        A("Role and city") --> B{"Clear?"}
+        B -->|Yes| C("Plan titles<br/>and dates")
+        B -->|No| D("Pause for<br/>clarification")
+        D -->|Resume| B
+        C --> E("Review plan<br/>when enabled")
+    end
+    subgraph research["02  ·  Job evidence"]
+        direction LR
+        F("LangChain tool<br/>Search Adzuna") --> G("Filter and<br/>deduplicate")
+        G --> H("Parallel batches<br/>Extract skills")
+        H --> I{"Target<br/>met?"}
+        I -->|Widen search up to twice| F
+    end
+    subgraph report["03  ·  Market brief"]
+        direction LR
+        K("Python<br/>Pay and skill counts") --> L("Pydantic<br/>Validate evidence")
+        L --> M("Dashboard")
+        L --> N("JSON + Markdown")
+    end
+    plan -->|Ready to search| research
+    research -->|Target or limit reached| report
+
+    classDef core fill:#e5f6ef,stroke:#21846c,color:#124437,stroke-width:1.5px
+    classDef human fill:#fff0cb,stroke:#b27419,color:#673d0c,stroke-width:1.5px
+    classDef decision fill:#104e46,stroke:#297c69,color:#ffffff,stroke-width:2px
+    classDef output fill:#e7efff,stroke:#5075ae,color:#1c416e,stroke-width:1.5px
+    class A,C,F,G,H,K,L core
+    class D,E human
+    class B,I decision
+    class M,N output
+    style plan fill:transparent,stroke:#829f96
+    style research fill:transparent,stroke:#829f96
+    style report fill:transparent,stroke:#829f96
 ```
+
+**How to read the graph.** Amber marks human input. If the search falls short, Scout expands from 5 km to 15 km and then 30 km. After the third attempt, it reports any gaps in the evidence.
 
 [Excalidraw diagram](docs/scout-architecture.svg) · [Editable source](docs/scout-architecture.excalidraw) · [Design decisions and failure modes](WRITEUP.md)
 
