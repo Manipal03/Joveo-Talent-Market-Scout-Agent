@@ -1,0 +1,30 @@
+{
+  "framework": null,
+  "buildCommand": "node build-vercel.cjs",
+  "outputDirectory": "public",
+  "functions": {
+    "api/step.py": {
+      "maxDuration": 120,
+      "includeFiles": "{scout,market}.py"
+    }
+  },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'"
+        }
+      ]
+    }
+  ]
+}

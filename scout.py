@@ -251,7 +251,7 @@ def plan(state: State, runtime: Runtime):
     result = Plan(titles=titles[:3], place=place, days=defaults.get("days", 30),
                   target=defaults.get("target", TARGET),
                   as_of=datetime.now(timezone.utc).date().isoformat())
-    print("Plan", json.dumps(result))
+
     return {"plan": result, "memory_used": bool(defaults)}
 
 
@@ -425,7 +425,7 @@ def search(state: State):
             postings.setdefault(str(job["id"]), job)
     entry = Search(title=title, keywords=keywords_for(title), radius=radius, rows=len(rows), pages=result["pages"],
                    new_ids=len(postings) - initial, excluded=excluded)
-    print("jobs", json.dumps(entry))
+
     return {"postings": postings, "searches": previous + [entry]}
 
 

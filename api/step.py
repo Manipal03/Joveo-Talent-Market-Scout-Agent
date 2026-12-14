@@ -1,0 +1,145 @@
+"""Stateless Vercel adapter. Only authenticated, encrypted checkpoints cross requests."""
+from contextlib import closing
+from http.server import BaseHTTPRequestHandler
+import hmac
+import json
+import os
+import re
+import sqlite3
+from uuid import uuid4
+import zlib
+
+from cryptography.fernet import Fernet, InvalidToken
+from langgraph.checkpoint.sqlite import SqliteSaver
+from langgraph.store.memory import InMemoryStore
+from langgraph.types import Command
+
+import scout
+
+MAX_BODY = 2_000_000
+TTL = 7200
+LIMIT = 20
+NAMES = ("ADZUNA_APP_ID", "ADZUNA_APP_KEY", "GROQ_API_KEY", "GEMINI_API_KEY", "GEMINI_MODEL")
+if os.environ.get("VERCEL") or os.environ.get("SCOUT_CHECKPOINT_KEY"):
+    scout.ENV = {k: os.environ[k].strip() for k in NAMES if os.environ.get(k)}
+
+
+def seal(conn, key, cipher):
+    # A database image belongs to one thread. Authenticate before decompressing or loading.
+    content = key.encode() + b"\n" + zlib.compress(conn.serialize(), level=3)
+    token = cipher.encrypt(content).decode()
+    if len(token) > MAX_BODY - 16000:
+        raise scout.ScoutError("This run is too large for the hosted demo. Try a smaller target.")
+    return token
+
+
+def restore(conn, key, token, cipher):
+    name, packed = cipher.decrypt(token.encode(), ttl=TTL).split(b"\n", 1)
+    if name != key.encode():
+        raise ValueError
+    conn.deserialize(zlib.decompress(packed))
+
+
+def valid_preferences(obj):
+    return (isinstance(obj, dict) and type(obj.get("days")) is int and 1 <= obj["days"] <= 90
+            and type(obj.get("target")) is int and 1 <= obj["target"] <= LIMIT)
+
+
+def step(data, cipher):
+    # Each invocation runs to the next human pause or completed wave of work.
+    fresh = "request" in data
+    key = "web-" + uuid4().hex if fresh else data.get("id")
+    if not isinstance(key, str) or not re.fullmatch(r"web-[a-f0-9]{32}", key):
+        raise ValueError
+    config = {"configurable": {"thread_id": key}, "recursion_limit": scout.MAX_STEPS}
+    store = InMemoryStore()
+    defaults = data.get("defaults", {})
+    if isinstance(defaults, dict):
+        for country in scout.CURRENCIES:
+            if valid_preferences(defaults.get(country)):
+                store.put(scout.PREFS, country, {k: defaults[country][k] for k in ("days","target")})
+    with closing(sqlite3.connect(":memory:", check_same_thread=False)) as conn:
+        if not fresh:
+            token = data.get("checkpoint")
+            if not isinstance(token, str):
+                raise ValueError
+            restore(conn, key, token, cipher)
+        graph = scout.graph(SqliteSaver(conn), store)
+        if fresh:
+            request = data["request"]
+            if not isinstance(request, str) or not 1 <= len(request.strip()) <= 1000:
+                raise ValueError
+            cmd = {"request": request.strip(), "review_plan": True}
+        else:
+            snapshot = graph.get_state(config)
+            cmd = None
+            if snapshot.interrupts:
+                question = snapshot.interrupts[0].value
+                answer = data.get("answer")
+                if isinstance(question, str):
+                    if not isinstance(answer, str) or not 1 <= len(answer.strip()) <= 1000:
+                        raise ValueError
+                    if len(snapshot.values.get("dialogue", [])) >= 4:
+                        raise scout.ScoutError("Please start a new search with a specific role, city and country.")
+                elif not valid_preferences(answer):
+                    raise ValueError
+                cmd = Command(resume=answer)
+            elif not snapshot.next or data.get("stage") != "continue":
+                raise ValueError
+        # Break before slow network steps. LangGraph skips the same breakpoint on resume.
+        graph.invoke(cmd, config, interrupt_before=["search", "read_batch", "render"])
+        snap = graph.get_state(config)
+        state = snap.values
+        if not snap.next:
+            brief = scout.Brief.model_validate(state["brief"])
+            result = {"id":key, "stage":"complete", "brief":brief.model_dump(mode="json"),
+                      "markdown":brief.markdown()}
+            text = json.dumps(result)
+            if any(scout.ENV.get(k) and scout.ENV[k] in text for k in NAMES[:4]):
+                raise ValueError
+            return result
+        result = {"id":key, "checkpoint":seal(conn, key, cipher)}
+        if snap.interrupts:
+            question = snap.interrupts[0].value
+            if isinstance(question, str):
+                return {**result, "stage":"clarify", "question":question}
+            return {**result, "stage":"review", "plan":question["plan"],
+                    "country":question["country"], "memory_used":question.get("memory_used",False)}
+        stage = {"search":"search", "read_batch":"extract", "render":"render"}[snap.next[0]]
+        return {**result, "stage":stage, "count":len(state.get("postings",{})),
+                "read":len(state.get("readings",{})), "searches":state.get("searches",[])}
+
+
+class handler(BaseHTTPRequestHandler):
+    def reply(self, body, code=200):
+        data = json.dumps(body).encode()
+        self.send_response(code)
+        self.send_header("Content-Type","application/json; charset=utf-8")
+        self.send_header("Cache-Control","private, no-store")
+        self.send_header("Content-Length",str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_POST(self):
+        code = os.environ.get("SCOUT_DEMO_CODE", "").strip()
+        secret = os.environ.get("SCOUT_CHECKPOINT_KEY", "").strip()
+        if len(code) < 12 or not secret:
+            return self.reply({"message":"Live searches are unavailable. Open a saved sample."},503)
+        if not hmac.compare_digest(code.encode(), self.headers.get("X-Scout-Code","").encode()):
+            return self.reply({"message":"Check your demo code and try again."},403)
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+            if not 0 < size <= MAX_BODY or self.headers.get_content_type() != "application/json":
+                raise ValueError
+            data = json.loads(self.rfile.read(size))
+            if not isinstance(data,dict):
+                raise ValueError
+            result = step(data, Fernet(secret))
+        except InvalidToken:
+            return self.reply({"message":"The pause expired or is invalid. Start a new search."},410)
+        except (ValueError, TypeError):
+            return self.reply({"message":"Check the request, titles and target, then try again."},400)
+        except Exception as exc:
+            print("Hosted step failed", type(exc).__name__)
+            return self.reply({"message":"The search service is busy. Retry this step in a moment."},503)
+        self.reply(result)

@@ -4,7 +4,9 @@ const main = $("#main");
 const dialog = $("#dialog");
 const escapeText = value => String(value ?? "").replace(/[&<>"']/g, c => "&#"+c.charCodeAt(0)+";");
 const samples = {dallas:"Data Engineer, Dallas", bangalore:"Data Analyst, Bangalore"};
-const stored = JSON.parse(localStorage.getItem("scout-runs") || "{}");
+const hosted = window.scoutHosted;
+const historyStore = hosted ? sessionStorage : localStorage;
+const stored = JSON.parse(historyStore.getItem("scout-runs") || "{}");
 let id, brief, timer, requestNumber = 0;
 
 function modal(title, content) {
@@ -47,6 +49,7 @@ $("#new").onclick = () => {
     '<button type="button">Engineer, Texas</button></div>'+
     '<p class="muted">Add seniority, work mode or currency if they matter. You can edit the plan before Scout searches.</p>'+
     '<div class="actions"><button class="primary">Create search plan</button></div></form>');
+  if (hosted) hosted.promptCode($("#new-request"));
   $("#request").focus();
   dialog.querySelectorAll(".examples button").forEach(button => button.onclick = () => {
     $("#request").value = button.textContent;
@@ -65,19 +68,27 @@ function navigate(key) {
 async function submit(payload, form) {
   const button = form.querySelector("button.primary");
   button.disabled = true;
+  const label = button.textContent;
+  button.textContent = payload.request ? "Understanding request..." : "Continuing...";
   try {
-    const response = await fetch("/run", {method:"POST", headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.message);
+    let data;
+    if (hosted) {
+      data = await hosted.send(payload,form);
+    } else {
+      const response = await fetch("/run", {method:"POST", headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+      data = await response.json();
+      if (!response.ok) throw new Error(data.message);
+    }
     if (payload.request) {
       stored[data.id] = payload.request.slice(0,90);
-      localStorage.setItem("scout-runs",JSON.stringify(stored));
+      historyStore.setItem("scout-runs",JSON.stringify(stored));
     }
     dialog.close();
     window.scrollTo(0,0);
     navigate(data.id);
   } catch (error) {
     button.disabled = false;
+    button.textContent = label;
     form.querySelector(".error")?.remove();
     form.insertAdjacentHTML("beforeend",'<p class="error">'+escapeText(error.message)+'</p>');
   }
@@ -158,10 +169,12 @@ function progress(state) {
     '<p class="eyebrow">'+(!interactive && state.stage === "intake"?'<span class="live"></span>':'')+label+
     '</p><h1>'+headings[state.stage]+'</h1><p class="muted">'+escapeText(stored[id])+'</p>'+
     (interactive ? '<form>'+body+'</form>' : body)+'</section>';
+  if (interactive && hosted) hosted.promptCode(main.querySelector("form"));
   if (state.stage === "review") {
+    if (hosted) $("#target").max = 20;
     const showBudget = () => {
       const pages = Math.min(12, Math.max(1, Math.ceil(Number($("#target").value)/20)));
-      $("#budget").textContent = "Up to "+pages+" page"+(pages===1?"":"s")+" per search. Larger targets use more API quota.";
+      $("#budget").textContent = hosted ? "Demo limit of 20 target matches. One page per attempt." : "Up to "+pages+" page"+(pages===1?"":"s")+" per search. Larger targets use more API quota.";
     };
     $("#target").oninput = showBudget;
     showBudget();
@@ -185,10 +198,15 @@ async function load(previous) {
   id = nextId;
   const number = ++requestNumber;
   try {
-    const response = await fetch("/run/"+encodeURIComponent(id));
-    const state = await response.json();
+    let state;
+    if (hosted) {
+      state = await hosted.read(id,typeof previous === "string");
+    } else {
+      const response = await fetch("/run/"+encodeURIComponent(id));
+      state = await response.json();
+      if (!response.ok) throw Error(state.message);
+    }
     if (number !== requestNumber) return;
-    if (!response.ok) throw Error(state.message);
     if (state.stage === "complete") {
       brief = state.brief;
       report("overview");
@@ -196,9 +214,9 @@ async function load(previous) {
       progress(state);
     } else {
       // Leave unchanged content in place for screen readers and keyboard users.
-      const snapshot = JSON.stringify(state);
+      const snapshot = JSON.stringify({...state,checkpoint:undefined});
       if (snapshot !== previous) progress(state);
-      timer = setTimeout(() => load(snapshot), 950);
+      timer = setTimeout(() => load(snapshot), hosted ? 180 : 950);
     }
   } catch (e) {
     if (number === requestNumber) {
@@ -215,7 +233,7 @@ function download() {
   dialog.querySelectorAll("a").forEach((link,index)=>{
     link.onclick = async e=>{
       e.preventDefault();
-      const res = await fetch("/download/"+encodeURIComponent(id)+"/"+choices[index]);
+      const res = hosted ? await hosted.download(id,choices[index]) : await fetch("/download/"+encodeURIComponent(id)+"/"+choices[index]);
       if(!res.ok) {link.textContent = "File unavailable. Please reload.";return;}
       const url = URL.createObjectURL(await res.blob());
       const a = document.createElement("a");
@@ -302,6 +320,7 @@ function evidence(skill="") {
     $("#count").textContent=ads.length+" matching ads";
     $("#sources").innerHTML=ads.map(j=>{
       const url = new URL(j.link);
+      if (!["https:","http:"].includes(url.protocol)) return "";
       return '<article class="card"><div class="row"><h3><a href="'+escapeText(url.href)+'" target="_blank" rel="noopener noreferrer">'+
         escapeText(j.title)+' &#8599;</a></h3><span class="muted">'+escapeText(j.created.slice(0,10))+'</span></div><small>'+
         escapeText(j.employer)+' &middot; ID '+escapeText(j.id)+'</small><p>'+escapeText(j.skills.join(" / ") || "No verified skills")+

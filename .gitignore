@@ -8,3 +8,5 @@ __pycache__/
 mail.md.txt
 *.sqlite*
 *.py[cod]
+.vercel/
+/public/

@@ -2,7 +2,7 @@
 
 Scout helps a customer success manager decide how to position a hiring campaign. It searches Adzuna, filters and deduplicates the returned ads, then produces a market brief with source links and a reason for each pay exclusion.
 
-[Run locally](#run-locally) | [Architecture and failure modes](WRITEUP.md) | [Tests](#verify) | [Limitations](#how-to-interpret-the-brief)
+[Run locally](#run-locally) | [Deploy on Vercel](#deploy-from-github-on-vercel) | [Architecture and failure modes](WRITEUP.md) | [Tests](#verify) | [Limitations](#how-to-interpret-the-brief)
 
 ![Scout dashboard showing the saved Dallas Data Engineer brief, hiring outlook, matching ads and requested skills](docs/scout-dashboard.png)
 
@@ -101,6 +101,37 @@ The offline suite uses synthetic ads and mocked providers. It covers 205 ads acr
 - The disclosure fraction uses all relevant ads as the denominator. Confirmed amounts must be non-predicted and consistent with a visible snippet, currency and pay period. The salary band requires four comparable observations. Annualized range midpoints use inclusive quartiles. Hourly or daily amounts and foreign currency conversions are excluded.
 - Source data comes from [Adzuna](https://www.adzuna.com/). [Search API](https://developer.adzuna.com/docs/search) and [usage terms](https://developer.adzuna.com/docs/terms_of_service). Ads expire. Snippets can omit details, agencies can represent several clients, and identical ads can have multiple IDs. Search results reflect observed advertising activity. Candidate supply, total vacancies and time to hire remain unknown.
 - A search without evidence returns `no_evidence` and a null outlook. Thin evidence carries a warning. Supported markets depend on the provider and the country table in market.py. The demonstration uses India, the United States and the United Kingdom.
+
+## Deploy from GitHub on Vercel
+
+Select the existing GitHub repository under **Add New > Project** on your personal Hobby account. Use the repository root, branch `main` and preset **Other**. Leave the build and output overrides off. [vercel.json](vercel.json) builds the public assets with Node, and [api/step.py](api/step.py) serves the Python function.
+
+### Production environment
+
+Mark each variable **Sensitive** and scope it to **Production**. Enter values separately using Vercel's Environment Variables panel. Do not prefix these names with `NEXT_PUBLIC_` or put them in client files. Changes to variables require a new deployment.
+
+| Variable | Value |
+| --- | --- |
+| `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` | Your two Adzuna settings |
+| `GROQ_API_KEY` and `GEMINI_API_KEY` | Configure one or both model providers |
+| `SCOUT_DEMO_CODE` | A unique random password of 16 or more ASCII letters and digits. Keep it in your password manager and share privately with authorized reviewers. |
+| `SCOUT_CHECKPOINT_KEY` | An independent Fernet key. Use the command below, then paste the clipboard into this variable. Never share it with reviewers. |
+
+After local setup, run this in PowerShell from the project root. It generates a new encryption key and copies it directly to the clipboard. Paste it once. Rotating this key invalidates pending runs.
+
+```powershell
+.\.venv\Scripts\python.exe -c "from cryptography.fernet import Fernet; import subprocess; subprocess.run(['clip.exe'],input=Fernet.generate_key(),check=True)"
+```
+
+### Verify production
+
+1. Open the production domain in a private browser. Both **Saved runs** samples and their downloads should work without a login or demo code.
+2. Under **New search**, an incorrect code should be rejected. With the correct code, enter **Engineer, Texas**, answer **Data Engineer, Dallas, Texas**, review the plan and approve. Check the resulting evidence and downloads.
+3. If Vercel itself asks you to sign in, verify the domain is the production alias and inspect the project's deployment protection settings. Keep the application's live-search lock enabled.
+
+The hosted demo uses HTTPS requests for individual graph steps. The browser tab holds an encrypted, authenticated SQLite checkpoint between steps. Each checkpoint expires after two hours. Reloading a paused run requires the code again. Closing the tab clears the tab's run history. Opt-in numeric preferences remain in this browser. Live requests use the owner's provider quotas. The demo caps the target at 20, limits searches to three one-page attempts and uses a shared code. It is intended for a small review group. Use the local version for larger runs.
+
+For offline tests of both adapters, run `.\.venv\Scripts\python.exe -m unittest -q test_scout test_hosted`.
 
 ## Project guide
 
